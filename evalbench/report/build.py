@@ -98,7 +98,72 @@ def circle_packing_section(pdir: Path, report_dir: Path) -> list[str]:
     return lines
 
 
-SECTIONS = {"circle_packing": circle_packing_section}
+def _mean_std(vals: list[float]) -> str:
+    a = np.array(vals, dtype=float)
+    return f"{a.mean():.4f} +/- {a.std(ddof=1):.4f}" if len(a) > 1 else f"{a.mean():.4f}"
+
+
+def _confusion_md(m: dict) -> list[str]:
+    cls = list(m)
+    out = ["| true \ predicted | " + " | ".join(cls) + " |", "|---|" + "---:|" * len(cls)]
+    out += [f"| {t} | " + " | ".join(str(m[t][p]) for p in cls) + " |" for t in cls]
+    return out
+
+
+def ns3_section(pdir: Path, report_dir: Path) -> list[str]:
+    summary = read_json(pdir / "summary.json")
+    traces = read_jsonl(pdir / "traces.jsonl")
+    ex = summary["extras"]
+    figs = report_dir / "figures"
+    plots.convergence(traces, "ns3-agentic detector: best train macro-F1 so far", "macro-F1 (train)",
+                      figs / "ns3_detector_convergence.png")
+    base = ex["baseline"]
+    algos = sorted({r["algorithm"] for r in ex["runs"]})
+    splits = [("train", "train (searched on)"), ("test_generated", "held-out generated"),
+              ("test_repo", "held-out: repo's 4 scenarios x 5 noise seeds")]
+    commit = ex.get("ns3_agentic_commit") or "unknown"
+    lines = ["## ns3-agentic detector threshold tuning", "",
+             f"Evaluator: the unmodified detector (`Observer` + `Diagnoser`) from "
+             f"[Praso28/ns3-agentic](https://github.com/Praso28/ns3-agentic) at commit `{commit[:7]}`, "
+             "fed by its seeded **simulation engine** (not real ns-3), open loop (no actions). "
+             "Score = per-step macro-F1 over NONE/F1/F2/F3 against labels from the scenario files. "
+             "The search sees only the train split. Baseline = the repo's default `Thresholds`, which is "
+             "also the first candidate of every run.", ""]
+    lines += equal_budget_section(summary, nd=4)
+    lines += ["", f"![convergence]({_rel(figs / 'ns3_detector_convergence.png', report_dir)})", "",
+              "### Default vs tuned on held-out data", "",
+              "Tuned = each run's best candidate on train, scored once on data the search never saw. "
+              "Mean +/- std (ddof=1) across seeds.", "",
+              "| split | steps | default macro-F1 | " + " | ".join(f"{a} tuned" for a in algos) + " |",
+              "|---|---:|---:|" + "---:|" * len(algos)]
+    for sp, label in splits:
+        row = [_mean_std([r[sp]["macro_f1"] for r in ex["runs"] if r["algorithm"] == a]) for a in algos]
+        lines.append(f"| {label} | {base[sp]['steps']} | {base[sp]['macro_f1']:.4f} | " + " | ".join(row) + " |")
+    lines += ["", "Per-class F1 on the repo's scenarios (held out). The repo's README notes that link "
+              "degradation (F3) is often diagnosed as congestion (F2); this row shows whether tuning changes that.", "",
+              "| class | default | " + " | ".join(f"{a} tuned" for a in algos) + " |",
+              "|---|---:|" + "---:|" * len(algos)]
+    for c in ("NONE", "F1", "F2", "F3"):
+        row = [_mean_std([r["test_repo"]["per_class"][c]["f1"] for r in ex["runs"] if r["algorithm"] == a]) for a in algos]
+        lines.append(f"| {c} | {base['test_repo']['per_class'][c]['f1']:.4f} | " + " | ".join(row) + " |")
+    lines += ["", "False-alarm rate (share of fault-free steps flagged as a fault) on the repo's scenarios:", "",
+              f"- default: {base['test_repo']['false_alarm_rate']:.4f}"]
+    for a in algos:
+        lines.append(f"- {a} tuned: " + _mean_std([r["test_repo"]["false_alarm_rate"] for r in ex["runs"] if r["algorithm"] == a]))
+    best = max(ex["runs"], key=lambda r: r["train"]["macro_f1"])
+    lines += ["", f"### Best-on-train run ({best['algorithm']}, seed {best['seed']})", "",
+              f"Train macro-F1 {best['train']['macro_f1']:.4f}; held-out generated "
+              f"{best['test_generated']['macro_f1']:.4f}; repo scenarios {best['test_repo']['macro_f1']:.4f}.", "",
+              "| threshold | default | tuned | search range |", "|---|---:|---:|---|"]
+    for p in ex["params"]:
+        n = p["name"]
+        lines.append(f"| `{n}` | {base['thresholds'][n]:.4g} | {best['thresholds'][n]:.4g} | [{p['lower']:g}, {p['upper']:g}] |")
+    lines += ["", "Confusion matrix on the repo's scenarios, default thresholds:", ""] + _confusion_md(base["test_repo"]["confusion"])
+    lines += ["", "Same, best-on-train tuned thresholds:", ""] + _confusion_md(best["test_repo"]["confusion"])
+    return lines
+
+
+SECTIONS = {"circle_packing": circle_packing_section, "ns3_detector": ns3_section}
 
 
 def build_report(run_dir: str | Path, report_dir: str | Path) -> Path:

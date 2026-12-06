@@ -1,0 +1,20 @@
+{
+  "name": "gen_116",
+  "duration": 197,
+  "events": [
+    {
+      "time": 35,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 0.74,
+      "duration": 30
+    },
+    {
+      "time": 84,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 25
+    }
+  ]
+}

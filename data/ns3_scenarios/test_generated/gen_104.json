@@ -1,0 +1,13 @@
+{
+  "name": "gen_104",
+  "duration": 151,
+  "events": [
+    {
+      "time": 42,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 22
+    }
+  ]
+}

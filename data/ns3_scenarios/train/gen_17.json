@@ -1,0 +1,20 @@
+{
+  "name": "gen_17",
+  "duration": 183,
+  "events": [
+    {
+      "time": 44,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.52,
+      "duration": 15
+    },
+    {
+      "time": 96,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.39,
+      "duration": 27
+    }
+  ]
+}

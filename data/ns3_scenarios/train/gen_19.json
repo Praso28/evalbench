@@ -1,0 +1,13 @@
+{
+  "name": "gen_19",
+  "duration": 193,
+  "events": [
+    {
+      "time": 38,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 26
+    }
+  ]
+}

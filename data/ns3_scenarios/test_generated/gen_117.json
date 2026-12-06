@@ -1,0 +1,13 @@
+{
+  "name": "gen_117",
+  "duration": 165,
+  "events": [
+    {
+      "time": 41,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 1.61,
+      "duration": 22
+    }
+  ]
+}

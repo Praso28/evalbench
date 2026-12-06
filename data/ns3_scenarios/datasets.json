@@ -1,0 +1,284 @@
+{
+  "warmup_steps": 10,
+  "splits": {
+    "train": [
+      {
+        "path": "train/gen_0.json",
+        "noise_seed": 1000
+      },
+      {
+        "path": "train/gen_1.json",
+        "noise_seed": 1001
+      },
+      {
+        "path": "train/gen_2.json",
+        "noise_seed": 1002
+      },
+      {
+        "path": "train/gen_3.json",
+        "noise_seed": 1003
+      },
+      {
+        "path": "train/gen_4.json",
+        "noise_seed": 1004
+      },
+      {
+        "path": "train/gen_5.json",
+        "noise_seed": 1005
+      },
+      {
+        "path": "train/gen_6.json",
+        "noise_seed": 1006
+      },
+      {
+        "path": "train/gen_7.json",
+        "noise_seed": 1007
+      },
+      {
+        "path": "train/gen_8.json",
+        "noise_seed": 1008
+      },
+      {
+        "path": "train/gen_9.json",
+        "noise_seed": 1009
+      },
+      {
+        "path": "train/gen_10.json",
+        "noise_seed": 1010
+      },
+      {
+        "path": "train/gen_11.json",
+        "noise_seed": 1011
+      },
+      {
+        "path": "train/gen_12.json",
+        "noise_seed": 1012
+      },
+      {
+        "path": "train/gen_13.json",
+        "noise_seed": 1013
+      },
+      {
+        "path": "train/gen_14.json",
+        "noise_seed": 1014
+      },
+      {
+        "path": "train/gen_15.json",
+        "noise_seed": 1015
+      },
+      {
+        "path": "train/gen_16.json",
+        "noise_seed": 1016
+      },
+      {
+        "path": "train/gen_17.json",
+        "noise_seed": 1017
+      },
+      {
+        "path": "train/gen_18.json",
+        "noise_seed": 1018
+      },
+      {
+        "path": "train/gen_19.json",
+        "noise_seed": 1019
+      },
+      {
+        "path": "train/gen_20.json",
+        "noise_seed": 1020
+      },
+      {
+        "path": "train/gen_21.json",
+        "noise_seed": 1021
+      },
+      {
+        "path": "train/gen_22.json",
+        "noise_seed": 1022
+      },
+      {
+        "path": "train/gen_23.json",
+        "noise_seed": 1023
+      }
+    ],
+    "test_generated": [
+      {
+        "path": "test_generated/gen_100.json",
+        "noise_seed": 2000
+      },
+      {
+        "path": "test_generated/gen_101.json",
+        "noise_seed": 2001
+      },
+      {
+        "path": "test_generated/gen_102.json",
+        "noise_seed": 2002
+      },
+      {
+        "path": "test_generated/gen_103.json",
+        "noise_seed": 2003
+      },
+      {
+        "path": "test_generated/gen_104.json",
+        "noise_seed": 2004
+      },
+      {
+        "path": "test_generated/gen_105.json",
+        "noise_seed": 2005
+      },
+      {
+        "path": "test_generated/gen_106.json",
+        "noise_seed": 2006
+      },
+      {
+        "path": "test_generated/gen_107.json",
+        "noise_seed": 2007
+      },
+      {
+        "path": "test_generated/gen_108.json",
+        "noise_seed": 2008
+      },
+      {
+        "path": "test_generated/gen_109.json",
+        "noise_seed": 2009
+      },
+      {
+        "path": "test_generated/gen_110.json",
+        "noise_seed": 2010
+      },
+      {
+        "path": "test_generated/gen_111.json",
+        "noise_seed": 2011
+      },
+      {
+        "path": "test_generated/gen_112.json",
+        "noise_seed": 2012
+      },
+      {
+        "path": "test_generated/gen_113.json",
+        "noise_seed": 2013
+      },
+      {
+        "path": "test_generated/gen_114.json",
+        "noise_seed": 2014
+      },
+      {
+        "path": "test_generated/gen_115.json",
+        "noise_seed": 2015
+      },
+      {
+        "path": "test_generated/gen_116.json",
+        "noise_seed": 2016
+      },
+      {
+        "path": "test_generated/gen_117.json",
+        "noise_seed": 2017
+      },
+      {
+        "path": "test_generated/gen_118.json",
+        "noise_seed": 2018
+      },
+      {
+        "path": "test_generated/gen_119.json",
+        "noise_seed": 2019
+      },
+      {
+        "path": "test_generated/gen_120.json",
+        "noise_seed": 2020
+      },
+      {
+        "path": "test_generated/gen_121.json",
+        "noise_seed": 2021
+      },
+      {
+        "path": "test_generated/gen_122.json",
+        "noise_seed": 2022
+      },
+      {
+        "path": "test_generated/gen_123.json",
+        "noise_seed": 2023
+      }
+    ],
+    "test_repo": [
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 3000
+      },
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 3001
+      },
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 3002
+      },
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 3003
+      },
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 3004
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 3000
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 3001
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 3002
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 3003
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 3004
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 3000
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 3001
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 3002
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 3003
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 3004
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 3000
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 3001
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 3002
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 3003
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 3004
+      }
+    ]
+  },
+  "note": "generated by scripts/generate_ns3_scenarios.py; test_repo entries point into the ns3-agentic repo"
+}

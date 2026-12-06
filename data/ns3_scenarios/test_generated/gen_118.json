@@ -1,0 +1,27 @@
+{
+  "name": "gen_118",
+  "duration": 195,
+  "events": [
+    {
+      "time": 46,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 1.52,
+      "duration": 19
+    },
+    {
+      "time": 89,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.66,
+      "duration": 20
+    },
+    {
+      "time": 143,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 1.21,
+      "duration": 25
+    }
+  ]
+}

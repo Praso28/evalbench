@@ -1,0 +1,27 @@
+{
+  "name": "gen_108",
+  "duration": 158,
+  "events": [
+    {
+      "time": 43,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 0.84,
+      "duration": 22
+    },
+    {
+      "time": 82,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 0.86,
+      "duration": 19
+    },
+    {
+      "time": 122,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 20
+    }
+  ]
+}
