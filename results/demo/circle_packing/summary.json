@@ -28,7 +28,7 @@
       "basin_hopping": 100
     }
   },
-  "wall_seconds": 95.4796961999964,
+  "wall_seconds": 101.32260529999621,
   "runs": [
     {
       "algorithm": "random",
@@ -89,8 +89,8 @@
         0.7533290664884762,
         0.9340818094070598
       ],
-      "cache_hits": 0,
-      "wall_seconds": 72.28046040004119
+      "cache_hits": 29,
+      "wall_seconds": 76.64560239994898
     },
     {
       "algorithm": "random",
@@ -152,7 +152,7 @@
         0.27470552621252
       ],
       "cache_hits": 0,
-      "wall_seconds": 72.40005020005628
+      "wall_seconds": 78.00737860007212
     },
     {
       "algorithm": "random",
@@ -214,7 +214,7 @@
         0.9937830665699239
       ],
       "cache_hits": 0,
-      "wall_seconds": 73.3777247001417
+      "wall_seconds": 78.8290440000128
     },
     {
       "algorithm": "random",
@@ -276,7 +276,7 @@
         0.10911203752989918
       ],
       "cache_hits": 0,
-      "wall_seconds": 81.8018745998852
+      "wall_seconds": 77.56646540015936
     },
     {
       "algorithm": "random",
@@ -338,7 +338,7 @@
         0.9828359978158961
       ],
       "cache_hits": 0,
-      "wall_seconds": 79.07159830001183
+      "wall_seconds": 76.9057513999287
     },
     {
       "algorithm": "evolutionary",
@@ -399,8 +399,8 @@
         0.07565318529415951,
         0.29041508542450073
       ],
-      "cache_hits": 32,
-      "wall_seconds": 75.0546063000802
+      "cache_hits": 0,
+      "wall_seconds": 80.93364510009997
     },
     {
       "algorithm": "evolutionary",
@@ -462,7 +462,7 @@
         0.7647763071728841
       ],
       "cache_hits": 0,
-      "wall_seconds": 77.07720989990048
+      "wall_seconds": 81.37042580009438
     },
     {
       "algorithm": "evolutionary",
@@ -524,7 +524,7 @@
         0.4173508923757144
       ],
       "cache_hits": 32,
-      "wall_seconds": 82.37795839994214
+      "wall_seconds": 85.96024869987741
     },
     {
       "algorithm": "evolutionary",
@@ -585,8 +585,8 @@
         0.8483381934074161,
         0.13720174481253186
       ],
-      "cache_hits": 0,
-      "wall_seconds": 75.6816934000235
+      "cache_hits": 32,
+      "wall_seconds": 84.91853600018658
     },
     {
       "algorithm": "evolutionary",
@@ -648,7 +648,7 @@
         0.081007949733081
       ],
       "cache_hits": 32,
-      "wall_seconds": 81.74521919991821
+      "wall_seconds": 84.95337640005164
     },
     {
       "algorithm": "multistart_slsqp",
@@ -710,7 +710,7 @@
         0.2941887035061092
       ],
       "cache_hits": 26,
-      "wall_seconds": 67.24861190002412
+      "wall_seconds": 77.76542910002172
     },
     {
       "algorithm": "multistart_slsqp",
@@ -771,8 +771,8 @@
         0.26555152517757136,
         0.09462216926950495
       ],
-      "cache_hits": 19,
-      "wall_seconds": 58.45660009980202
+      "cache_hits": 23,
+      "wall_seconds": 67.21035830001347
     },
     {
       "algorithm": "multistart_slsqp",
@@ -833,8 +833,8 @@
         0.0899197195924475,
         0.2920829064222861
       ],
-      "cache_hits": 12,
-      "wall_seconds": 62.323413900099695
+      "cache_hits": 27,
+      "wall_seconds": 81.98178579984233
     },
     {
       "algorithm": "multistart_slsqp",
@@ -895,8 +895,8 @@
         0.11505666467730429,
         0.3651570076033112
       ],
-      "cache_hits": 6,
-      "wall_seconds": 76.56035439996049
+      "cache_hits": 29,
+      "wall_seconds": 91.02417330001481
     },
     {
       "algorithm": "multistart_slsqp",
@@ -957,8 +957,8 @@
         0.8863885415434948,
         0.4619814705307797
       ],
-      "cache_hits": 0,
-      "wall_seconds": 56.31036249990575
+      "cache_hits": 18,
+      "wall_seconds": 63.35088789998554
     },
     {
       "algorithm": "basin_hopping",
@@ -1020,7 +1020,7 @@
         0.9113915201321374
       ],
       "cache_hits": 2,
-      "wall_seconds": 49.35098850005306
+      "wall_seconds": 54.179399699904025
     },
     {
       "algorithm": "basin_hopping",
@@ -1082,7 +1082,7 @@
         0.45500158349673975
       ],
       "cache_hits": 10,
-      "wall_seconds": 29.02142779994756
+      "wall_seconds": 35.403260400053114
     },
     {
       "algorithm": "basin_hopping",
@@ -1144,7 +1144,7 @@
         0.2905695629854233
       ],
       "cache_hits": 10,
-      "wall_seconds": 30.12114359997213
+      "wall_seconds": 31.008371999952942
     },
     {
       "algorithm": "basin_hopping",
@@ -1206,7 +1206,7 @@
         0.26677427063640574
       ],
       "cache_hits": 10,
-      "wall_seconds": 29.886409299913794
+      "wall_seconds": 28.183225800050423
     },
     {
       "algorithm": "basin_hopping",
@@ -1268,7 +1268,7 @@
         0.09599579231295259
       ],
       "cache_hits": 10,
-      "wall_seconds": 25.414303099969402
+      "wall_seconds": 19.807060400024056
     }
   ]
 }

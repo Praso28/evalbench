@@ -10,10 +10,10 @@ Budgets differ between arms: an SLSQP start costs one evaluator call plus many i
 
 | algorithm | evaluator calls per run | mean seconds per run | seeds | mean best | std (ddof=1) | min | median | max |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| basin_hopping | 100 | 32.8 | 5 | 2.628927 | 0.003115 | 2.624379 | 2.630562 | 2.631911 |
-| evolutionary | 10000 | 78.4 | 5 | 2.417206 | 0.039314 | 2.350389 | 2.430784 | 2.449495 |
-| multistart_slsqp | 100 | 64.2 | 5 | 2.619789 | 0.003687 | 2.614768 | 2.620674 | 2.624112 |
-| random | 10000 | 75.8 | 5 | 1.819049 | 0.035535 | 1.774692 | 1.823716 | 1.856100 |
+| basin_hopping | 100 | 33.7 | 5 | 2.628927 | 0.003115 | 2.624379 | 2.630562 | 2.631911 |
+| evolutionary | 10000 | 83.6 | 5 | 2.417206 | 0.039314 | 2.350389 | 2.430784 | 2.449495 |
+| multistart_slsqp | 100 | 76.3 | 5 | 2.619789 | 0.003687 | 2.614768 | 2.620674 | 2.624112 |
+| random | 10000 | 77.6 | 5 | 1.819049 | 0.035535 | 1.774692 | 1.823716 | 1.856100 |
 
 Per seed (best score at the end of the budget):
 
@@ -31,7 +31,7 @@ Per seed (best score at the end of the budget):
 
 With 5 seeds per arm the test has low power: even when every run of one arm beats every run of the other, the exact two-sided p-value cannot go below 0.007937.
 
-Wall time for this problem: 95.5 s (all jobs, in parallel). Cache hits: 201.
+Wall time for this problem: 101.3 s (all jobs, in parallel). Cache hits: 290.
 
 ![convergence](figures/circle_packing_convergence.png)
 
@@ -53,14 +53,14 @@ This is not compared against published records here; no record claim is made.
 
 ## ns3-agentic detector threshold tuning
 
-Evaluator: the unmodified detector (`Observer` + `Diagnoser`) from [Praso28/ns3-agentic](https://github.com/Praso28/ns3-agentic) at commit `4cd8b68`, fed by its seeded **simulation engine** (not real ns-3), open loop (no actions). Score = per-step macro-F1 over NONE/F1/F2/F3 against labels from the scenario files. The search sees only the train split. Baseline = the repo's default `Thresholds`, which is also the first candidate of every run.
+Evaluator: the unmodified detector (`Observer` + `Diagnoser`) from [Praso28/ns3-agentic](https://github.com/Praso28/ns3-agentic) at commit `4cd8b68`, fed by its seeded **simulation engine** (not real ns-3), open loop (no actions). Score = per-step macro-F1 over NONE/F1/F2/F3 against labels from the scenario files. The search sees only the `train` split. Baseline = the repo's default `Thresholds`, which is also the first candidate of every run. *Stressed* splits (evalbench's own perturbation of the simulator output, see `stress.py`) give every episode a different healthy baseline (latency, throughput, jitter and loss scaled by random factors), a slow non-fault drift, and in some scenarios overlapping F2 + F3 faults.
 
 Budget: **500 evaluations per run**, same for every algorithm and seed.
 
 | algorithm | evaluator calls per run | mean seconds per run | seeds | mean best | std (ddof=1) | min | median | max |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| evolutionary | 500 | 133.9 | 5 | 0.9981 | 0.0012 | 0.9968 | 0.9984 | 0.9992 |
-| random | 500 | 134.1 | 5 | 0.9821 | 0.0206 | 0.9471 | 0.9913 | 0.9984 |
+| evolutionary | 500 | 123.1 | 5 | 0.9981 | 0.0012 | 0.9968 | 0.9984 | 0.9992 |
+| random | 500 | 122.8 | 5 | 0.9821 | 0.0206 | 0.9471 | 0.9913 | 0.9984 |
 
 Per seed (best score at the end of the budget):
 
@@ -76,21 +76,24 @@ Per seed (best score at the end of the budget):
 
 With 5 seeds per arm the test has low power: even when every run of one arm beats every run of the other, the exact two-sided p-value cannot go below 0.007937.
 
-Wall time for this problem: 138.3 s (all jobs, in parallel). Cache hits: 6.
+Wall time for this problem: 126.5 s (all jobs, in parallel). Cache hits: 11.
 
 ![convergence](figures/ns3_detector_convergence.png)
 
-### Default vs tuned on held-out data
+### Default vs tuned, every split
 
-Tuned = each run's best candidate on train, scored once on data the search never saw. Mean +/- std (ddof=1) across seeds.
+Tuned = each run's best candidate on `train`, scored once on the other splits, which the search never saw. Mean +/- std (ddof=1) across seeds.
 
 | split | steps | default macro-F1 | evolutionary tuned | random tuned |
 |---|---:|---:|---:|---:|
-| train (searched on) | 3929 | 0.7231 | 0.9981 +/- 0.0012 | 0.9821 +/- 0.0206 |
-| held-out generated | 3881 | 0.7551 | 0.9971 +/- 0.0020 | 0.9833 +/- 0.0190 |
+| generated, fixed baseline (**searched on**) | 3929 | 0.7231 | 0.9981 +/- 0.0012 | 0.9821 +/- 0.0206 |
+| generated, stressed | 3910 | 0.8382 | 0.8686 +/- 0.0172 | 0.9069 +/- 0.0582 |
+| held-out generated, fixed baseline | 3881 | 0.7551 | 0.9971 +/- 0.0020 | 0.9833 +/- 0.0190 |
 | held-out: repo's 4 scenarios x 5 noise seeds | 2500 | 0.7803 | 1.0000 +/- 0.0000 | 0.9986 +/- 0.0031 |
+| held-out generated, stressed | 3948 | 0.8333 | 0.9214 +/- 0.0057 | 0.9268 +/- 0.0404 |
+| held-out: repo's 4 scenarios, stressed | 2500 | 0.7845 | 0.9411 +/- 0.0141 | 0.9209 +/- 0.0749 |
 
-Per-class F1 on the repo's scenarios (held out). The repo's README notes that link degradation (F3) is often diagnosed as congestion (F2); this row shows whether tuning changes that.
+Per-class F1 on the repo's scenarios (held out). The repo's README notes that link degradation (F3) is often diagnosed as congestion (F2).
 
 | class | default | evolutionary tuned | random tuned |
 |---|---:|---:|---:|
@@ -105,9 +108,24 @@ False-alarm rate (share of fault-free steps flagged as a fault) on the repo's sc
 - evolutionary tuned: 0.0000 +/- 0.0000
 - random tuned: 0.0018 +/- 0.0041
 
-### Best-on-train run (evolutionary, seed 3)
+Per-class F1 on the repo's scenarios, stressed (held out). The repo's README notes that link degradation (F3) is often diagnosed as congestion (F2).
 
-Train macro-F1 0.9992; held-out generated 0.9983; repo scenarios 1.0000.
+| class | default | evolutionary tuned | random tuned |
+|---|---:|---:|---:|
+| NONE | 0.9981 | 0.9996 +/- 0.0004 | 0.9957 +/- 0.0094 |
+| F1 | 1.0000 | 1.0000 +/- 0.0000 | 1.0000 +/- 0.0000 |
+| F2 | 0.7087 | 0.8714 +/- 0.0262 | 0.8831 +/- 0.1074 |
+| F3 | 0.4313 | 0.8936 +/- 0.0302 | 0.8047 +/- 0.2014 |
+
+False-alarm rate (share of fault-free steps flagged as a fault) on the repo's scenarios, stressed:
+
+- default: 0.0038
+- evolutionary tuned: 0.0008 +/- 0.0008
+- random tuned: 0.0085 +/- 0.0185
+
+### Best run on the searched split (evolutionary, seed 3)
+
+macro-F1: generated, fixed baseline 0.9992; generated, stressed 0.8634; held-out generated, fixed baseline 0.9983; held-out: repo's 4 scenarios x 5 noise seeds 1.0000; held-out generated, stressed 0.9130; held-out: repo's 4 scenarios, stressed 0.9416.
 
 | threshold | default | tuned | search range |
 |---|---:|---:|---|
@@ -152,18 +170,138 @@ Same, best-on-train tuned thresholds:
 | f3_network | F3 | 3 / 0 / 3 (F2x3) | 0 / 0 / 0 (none) |
 | combo | F2, F3, F1 | 5 / 2 / 3 (F1x1, F2x4) | 2 / 2 / 0 (F1x1, F2x1) |
 
+## ns3-agentic detector threshold tuning, trained on `train_stress`
+
+Evaluator: the unmodified detector (`Observer` + `Diagnoser`) from [Praso28/ns3-agentic](https://github.com/Praso28/ns3-agentic) at commit `4cd8b68`, fed by its seeded **simulation engine** (not real ns-3), open loop (no actions). Score = per-step macro-F1 over NONE/F1/F2/F3 against labels from the scenario files. The search sees only the `train_stress` split. Baseline = the repo's default `Thresholds`, which is also the first candidate of every run. *Stressed* splits (evalbench's own perturbation of the simulator output, see `stress.py`) give every episode a different healthy baseline (latency, throughput, jitter and loss scaled by random factors), a slow non-fault drift, and in some scenarios overlapping F2 + F3 faults.
+
+Budget: **500 evaluations per run**, same for every algorithm and seed.
+
+| algorithm | evaluator calls per run | mean seconds per run | seeds | mean best | std (ddof=1) | min | median | max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| evolutionary | 500 | 125.0 | 5 | 0.9725 | 0.0046 | 0.9683 | 0.9705 | 0.9801 |
+| random | 500 | 124.1 | 5 | 0.9389 | 0.0233 | 0.9068 | 0.9393 | 0.9706 |
+
+Per seed (best score at the end of the budget):
+
+| seed | evolutionary | random |
+|---:|---:|---:|
+| 0 | 0.9705 | 0.9472 |
+| 1 | 0.9683 | 0.9706 |
+| 2 | 0.9705 | 0.9068 |
+| 3 | 0.9731 | 0.9393 |
+| 4 | 0.9801 | 0.9306 |
+
+- evolutionary beat random on **4 of 5** seeds; Mann-Whitney U (two-sided) = 22.0, p = 0.05933.
+
+With 5 seeds per arm the test has low power: even when every run of one arm beats every run of the other, the exact two-sided p-value cannot go below 0.007937.
+
+Wall time for this problem: 128.7 s (all jobs, in parallel). Cache hits: 19.
+
+![convergence](figures/ns3_detector_robust_convergence.png)
+
+### Default vs tuned, every split
+
+Tuned = each run's best candidate on `train_stress`, scored once on the other splits, which the search never saw. Mean +/- std (ddof=1) across seeds.
+
+| split | steps | default macro-F1 | evolutionary tuned | random tuned |
+|---|---:|---:|---:|---:|
+| generated, fixed baseline | 3929 | 0.7231 | 0.9645 +/- 0.0200 | 0.9603 +/- 0.0410 |
+| generated, stressed (**searched on**) | 3910 | 0.8382 | 0.9725 +/- 0.0046 | 0.9389 +/- 0.0233 |
+| held-out generated, fixed baseline | 3881 | 0.7551 | 0.9711 +/- 0.0172 | 0.9603 +/- 0.0553 |
+| held-out: repo's 4 scenarios x 5 noise seeds | 2500 | 0.7803 | 0.9986 +/- 0.0005 | 0.9614 +/- 0.0825 |
+| held-out generated, stressed | 3948 | 0.8333 | 0.9354 +/- 0.0040 | 0.9472 +/- 0.0161 |
+| held-out: repo's 4 scenarios, stressed | 2500 | 0.7845 | 0.9757 +/- 0.0363 | 0.9567 +/- 0.0300 |
+
+Per-class F1 on the repo's scenarios (held out). The repo's README notes that link degradation (F3) is often diagnosed as congestion (F2).
+
+| class | default | evolutionary tuned | random tuned |
+|---|---:|---:|---:|
+| NONE | 1.0000 | 0.9998 +/- 0.0005 | 0.9847 +/- 0.0316 |
+| F1 | 1.0000 | 1.0000 +/- 0.0000 | 1.0000 +/- 0.0000 |
+| F2 | 0.7087 | 0.9978 +/- 0.0016 | 1.0000 +/- 0.0000 |
+| F3 | 0.4127 | 0.9968 +/- 0.0018 | 0.8609 +/- 0.2982 |
+
+False-alarm rate (share of fault-free steps flagged as a fault) on the repo's scenarios:
+
+- default: 0.0000
+- evolutionary tuned: 0.0005 +/- 0.0010
+- random tuned: 0.0018 +/- 0.0041
+
+Per-class F1 on the repo's scenarios, stressed (held out). The repo's README notes that link degradation (F3) is often diagnosed as congestion (F2).
+
+| class | default | evolutionary tuned | random tuned |
+|---|---:|---:|---:|
+| NONE | 0.9981 | 0.9981 +/- 0.0007 | 0.9927 +/- 0.0088 |
+| F1 | 1.0000 | 1.0000 +/- 0.0000 | 1.0000 +/- 0.0000 |
+| F2 | 0.7087 | 0.9603 +/- 0.0631 | 0.9408 +/- 0.0645 |
+| F3 | 0.4313 | 0.9442 +/- 0.0823 | 0.8933 +/- 0.0641 |
+
+False-alarm rate (share of fault-free steps flagged as a fault) on the repo's scenarios, stressed:
+
+- default: 0.0038
+- evolutionary tuned: 0.0037 +/- 0.0015
+- random tuned: 0.0083 +/- 0.0186
+
+### Best run on the searched split (evolutionary, seed 4)
+
+macro-F1: generated, fixed baseline 0.9964; generated, stressed 0.9801; held-out generated, fixed baseline 0.9990; held-out: repo's 4 scenarios x 5 noise seeds 0.9982; held-out generated, stressed 0.9364; held-out: repo's 4 scenarios, stressed 0.9107.
+
+| threshold | default | tuned | search range |
+|---|---:|---:|---|
+| `latency_ms_floor` | 25 | 69.19 | [5, 100] |
+| `latency_sigma_k` | 2.5 | 3.174 | [0.5, 6] |
+| `latency_jitter_k` | 1.8 | 1.559 | [0, 6] |
+| `latency_base_offset_ms` | 6 | 23.43 | [0, 40] |
+| `throughput_mbps_floor` | 12 | 62.51 | [0, 100] |
+| `throughput_drop_ratio` | 0.72 | 0.6081 | [0.3, 0.98] |
+| `throughput_sigma_k` | 2 | 1.122 | [0.5, 6] |
+| `packet_loss_floor` | 0.02 | 0.01959 | [0, 0.2] |
+| `packet_loss_sigma_k` | 2.8 | 2.352 | [0.5, 6] |
+| `jitter_floor` | 4 | 20 | [0, 20] |
+| `jitter_sigma_k` | 2.5 | 4.236 | [0.5, 6] |
+
+Confusion matrix on the repo's scenarios, default thresholds:
+
+| true (rows) / predicted (columns) | NONE | F1 | F2 | F3 |
+|---|---:|---:|---:|---:|
+| NONE | 1300 | 0 | 0 | 0 |
+| F1 | 0 | 725 | 0 | 0 |
+| F2 | 0 | 0 | 225 | 0 |
+| F3 | 0 | 0 | 185 | 65 |
+
+Same, best-on-train tuned thresholds:
+
+| true (rows) / predicted (columns) | NONE | F1 | F2 | F3 |
+|---|---:|---:|---:|---:|
+| NONE | 1297 | 0 | 0 | 3 |
+| F1 | 0 | 725 | 0 | 0 |
+| F2 | 0 | 0 | 225 | 0 |
+| F3 | 0 | 0 | 0 | 250 |
+
+### Closed loop: the repo's full detect -> act -> verify pipeline
+
+`run.py:run_system` on the repo's 4 scenarios (simulation engine, its fixed noise seed 7, Ollama off), default thresholds vs the best-on-train thresholds (evolutionary, seed 4). Counts are the repo's own summary fields; each verification (including retries) is one `incidents` entry, ending `resolved` or `escalated`. One noise seed per scenario, so this is a spot check, not a statistic.
+
+| scenario | injected faults | default: entries / resolved / escalated (diagnosed) | tuned: entries / resolved / escalated (diagnosed) |
+|---|---|---|---|
+| f1_failure | F1 | 1 / 1 / 0 (F1x1) | 1 / 1 / 0 (F1x1) |
+| f2_congestion | F2 | 1 / 1 / 0 (F2x1) | 1 / 1 / 0 (F2x1) |
+| f3_network | F3 | 3 / 0 / 3 (F2x3) | 0 / 0 / 0 (none) |
+| combo | F2, F3, F1 | 5 / 2 / 3 (F1x1, F2x4) | 2 / 2 / 0 (F1x1, F2x1) |
+
 ## Reproducibility (drift check)
 
 Compared `results/_scratch/replay` with `results/demo`: **no drift**.
 
 - circle_packing: 20 of 20 (algorithm, seed) traces identical; max |best-score difference| = 0
 - ns3_detector: 10 of 10 (algorithm, seed) traces identical; max |best-score difference| = 0
+- ns3_detector_robust: 10 of 10 (algorithm, seed) traces identical; max |best-score difference| = 0
 
 ## How this was produced
 
 - Command: `python.exe -m evalbench demo`
-- Code: commit `83c261c7ced42fd53e2e3b351b428a4c6f2c15a8`
-- Started (UTC): 2026-12-06T20:25:06+00:00; total wall time 241.2 s with 16 worker processes on 18 logical CPUs
+- Code: commit `cca43f5727e72c2d009d0575ff52ccf73debe962`
+- Started (UTC): 2026-12-06T20:50:27+00:00; total wall time 375.6 s with 16 worker processes on 18 logical CPUs
 - Python 3.11.9; numpy 2.4.6, scipy 1.17.1, matplotlib 3.11.2
 - Platform: Windows-10-10.0.26300-SP0
 - Evaluation cache: `.cache`
