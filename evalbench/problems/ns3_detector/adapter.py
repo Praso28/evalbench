@@ -25,7 +25,7 @@ import numpy as np
 from evalbench.core.evaluator import EvalResult, Evaluator
 from evalbench.problems.ns3_detector.fetch import PINNED_COMMIT, find_repo, repo_commit
 from evalbench.problems.ns3_detector.labels import (
-    confusion, detection_delays, labels_for, scores_from_confusion)
+    TYPE_TO_CLASS, confusion, detection_delays, labels_for, scores_from_confusion)
 from evalbench.problems.registry import ProblemUnavailable
 
 DATA = Path(__file__).resolve().parents[3] / "data" / "ns3_scenarios"
@@ -145,7 +145,26 @@ class Ns3Detector(Evaluator):
             out["runs"].append({"algorithm": r["algorithm"], "seed": r["seed"],
                                 "thresholds": self.thresholds(x),
                                 **{sp: self.score_split(x, sp) for sp in splits}})
+        out["closed_loop"] = self.closed_loop(out)
         return out
+
+    def closed_loop(self, extras: dict[str, Any]) -> dict[str, Any]:
+        """Default vs best-on-train thresholds through the repo's full run_system."""
+        from evalbench.problems.ns3_detector.closed_loop import run_closed_loop
+
+        best = max(extras["runs"], key=lambda r: r["train"]["macro_f1"])
+        res: dict[str, Any] = {"tuned_from": {"algorithm": best["algorithm"], "seed": best["seed"]},
+                               "scenarios": {}}
+        for name in ("f1_failure", "f2_congestion", "f3_network", "combo"):
+            path = self.repo / "scenarios" / f"{name}.json"
+            sc = json.loads(path.read_text(encoding="utf-8"))
+            row = {"injected_faults": [TYPE_TO_CLASS[e["type"]] for e in sc["events"]]}
+            for label, th in (("default", extras["baseline"]["thresholds"]), ("tuned", best["thresholds"])):
+                summ = run_closed_loop(self.repo, path, th)
+                row[label] = {k: summ[k] for k in ("records_processed", "incidents", "resolved", "escalated",
+                                                   "fault_counts")}
+            res["scenarios"][name] = row
+        return res
 
 
 def make_evaluator(cfg: dict[str, Any]) -> Ns3Detector:

@@ -160,6 +160,24 @@ def ns3_section(pdir: Path, report_dir: Path) -> list[str]:
         lines.append(f"| `{n}` | {base['thresholds'][n]:.4g} | {best['thresholds'][n]:.4g} | [{p['lower']:g}, {p['upper']:g}] |")
     lines += ["", "Confusion matrix on the repo's scenarios, default thresholds:", ""] + _confusion_md(base["test_repo"]["confusion"])
     lines += ["", "Same, best-on-train tuned thresholds:", ""] + _confusion_md(best["test_repo"]["confusion"])
+    cl = ex.get("closed_loop")
+    if cl:
+        t = cl["tuned_from"]
+        lines += ["", "### Closed loop: the repo's full detect -> act -> verify pipeline", "",
+                  f"`run.py:run_system` on the repo's 4 scenarios (simulation engine, its fixed noise seed 7, "
+                  f"Ollama off), default thresholds vs the best-on-train thresholds ({t['algorithm']}, seed {t['seed']}). "
+                  "Counts are the repo's own summary fields; each verification (including retries) is one "
+                  "`incidents` entry, ending `resolved` or `escalated`. One noise seed per scenario, so this is "
+                  "a spot check, not a statistic.", "",
+                  "| scenario | injected faults | default: entries / resolved / escalated (diagnosed) "
+                  "| tuned: entries / resolved / escalated (diagnosed) |", "|---|---|---|---|"]
+
+        def cell(d):
+            fc = ", ".join(f"{k}x{v}" for k, v in d["fault_counts"].items() if v) or "none"
+            return f"{d['incidents']} / {d['resolved']} / {d['escalated']} ({fc})"
+
+        for name, row in cl["scenarios"].items():
+            lines.append(f"| {name} | {', '.join(row['injected_faults'])} | {cell(row['default'])} | {cell(row['tuned'])} |")
     return lines
 
 

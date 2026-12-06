@@ -12,6 +12,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
@@ -21,4 +22,23 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: python -m pytest
+      - name: Fetch ns3-agentic at the pinned commit
+        run: python -c "from evalbench.problems.ns3_detector.fetch import ensure_repo; assert ensure_repo()"
+      - name: Tests
+        run: python -m pytest
+      - name: Quick demo, twice, no cache
+        run: |
+          python -m evalbench demo --quick --no-cache --no-fetch --out results/ci_a --report-dir reports/ci_a
+          python -m evalbench run configs/quick.json --no-cache --out results/ci_b
+      - name: Determinism on this machine (must be an exact replay)
+        run: python -m evalbench drift results/ci_a results/ci_b
+      - name: Compare with the committed quick run (made on Windows; informational)
+        continue-on-error: true
+        run: python -m evalbench drift results/quick results/ci_a
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quick-report-py${{ matrix.python-version }}
+          path: |
+            reports/ci_a
+            results/ci_a
