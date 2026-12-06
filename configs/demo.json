@@ -20,6 +20,9 @@
           "mutation_rate": 0.2,
           "sigma0": 0.1
         },
+        "cmaes": {
+          "sigma0": 0.2
+        },
         "multistart_slsqp": {
           "maxiter": 500
         },
