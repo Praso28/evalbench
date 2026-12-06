@@ -78,3 +78,45 @@ def multistart_slsqp(objective, lower: np.ndarray, upper: np.ndarray, rng: np.ra
         start = (lower + rng.random(len(lower)) * (upper - lower)).reshape(n, 2)
         refined, _ = slsqp_refine(start, maxiter)
         objective(refined.reshape(-1))
+
+
+def _perturb(centres: np.ndarray, rng: np.random.Generator, kind: str, sigma: float, relocate: int) -> np.ndarray:
+    c = centres.copy()
+    if kind == "mix":
+        kind = "jitter" if rng.random() < 0.5 else "relocate"
+    if kind == "jitter":
+        c = c + rng.normal(0.0, sigma, c.shape)
+    else:  # move a few circles to random positions
+        idx = rng.choice(len(c), size=relocate, replace=False)
+        c[idx] = rng.random((relocate, 2))
+    return np.clip(c, 0.0, 1.0)
+
+
+def basin_hopping(objective, lower: np.ndarray, upper: np.ndarray, rng: np.random.Generator,
+                  n_init: int = 10, pool: int = 3, perturb: str = "mix", sigma: float = 0.05,
+                  relocate: int = 2, maxiter: int = 500) -> None:
+    """Basin hopping on top of SLSQP.
+
+    1. n_init random starts, each refined by SLSQP and scored (like multistart).
+    2. Keep the best `pool` layouts. Repeatedly pick one at random, perturb it
+       (jitter every centre by N(0, sigma), or move `relocate` circles to random
+       spots; "mix" picks one of the two at random), refine with SLSQP, score.
+       The new layout replaces the worst in the pool if it scores higher.
+
+    Same unit of budget as multistart_slsqp: one evaluator call per SLSQP refinement.
+    """
+    n = len(lower) // 2
+    kept: list[tuple[float, np.ndarray]] = []
+
+    def refine_and_score(c: np.ndarray) -> None:
+        refined, _ = slsqp_refine(c, maxiter)
+        score = objective(refined.reshape(-1))
+        kept.append((score, refined))
+        kept.sort(key=lambda t: -t[0])
+        del kept[pool:]
+
+    for _ in range(n_init):
+        refine_and_score((lower + rng.random(len(lower)) * (upper - lower)).reshape(n, 2))
+    while True:
+        _, base = kept[rng.integers(len(kept))]
+        refine_and_score(_perturb(base, rng, perturb, sigma, relocate))

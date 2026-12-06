@@ -19,10 +19,17 @@
         },
         "multistart_slsqp": {
           "maxiter": 500
+        },
+        "basin_hopping": {
+          "n_init": 1,
+          "pool": 3,
+          "perturb": "jitter",
+          "sigma": 0.05
         }
       },
       "budgets": {
-        "multistart_slsqp": 3
+        "multistart_slsqp": 3,
+        "basin_hopping": 3
       }
     },
     "ns3_detector": {

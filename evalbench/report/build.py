@@ -23,7 +23,7 @@ def _rel(path: Path, start: Path) -> str:
     return Path(os.path.relpath(path, start)).as_posix()
 
 
-PAIRS = [("evolutionary", "random"), ("multistart_slsqp", "evolutionary"), ("multistart_slsqp", "random")]
+PAIRS = [("evolutionary", "random"), ("multistart_slsqp", "evolutionary"), ("basin_hopping", "multistart_slsqp")]
 
 
 def equal_budget_section(summary: dict, nd: int = 6) -> list[str]:
@@ -98,7 +98,8 @@ def circle_packing_section(pdir: Path, report_dir: Path) -> list[str]:
              "and checked by an independent stdlib validator (zero tolerance). Arms: random search, "
              "evolutionary search, and multistart SLSQP (random start, then a gradient-based local "
              "optimiser moves centres and radii together; only its centres are kept and scored by "
-             "the same evaluator).", ""]
+             "the same evaluator), and basin hopping (keep the best 3 SLSQP layouts, jitter one, re-run SLSQP, keep "
+             "it if it scores higher; same budget unit as multistart SLSQP).", ""]
     lines += equal_budget_section(summary)
     lines += ["", f"![convergence]({_rel(figs / 'circle_packing_convergence.png', report_dir)})", "",
               "Line = median best-so-far across seeds; band = min to max across seeds. Log x axis.", "",

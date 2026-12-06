@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-COLORS = {"random": "#7a7a7a", "evolutionary": "#1f6feb", "multistart_slsqp": "#d1495b"}
+COLORS = {"random": "#7a7a7a", "evolutionary": "#1f6feb", "multistart_slsqp": "#d1495b", "basin_hopping": "#2a9d8f"}
 
 
 def convergence(traces: list[dict], title: str, ylabel: str, path: Path) -> None:

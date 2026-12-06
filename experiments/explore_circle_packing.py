@@ -3,7 +3,7 @@ from concurrent.futures import ProcessPoolExecutor
 from evalbench.core.cache import CachedEvaluator
 from evalbench.problems.circle_packing.problem import CirclePacking
 from evalbench.search.base import run_search
-from evalbench.problems.circle_packing.local_search import multistart_slsqp
+from evalbench.problems.circle_packing.local_search import basin_hopping, multistart_slsqp
 from evalbench.search.evolutionary import evolutionary
 from evalbench.search.random_search import random_search
 
@@ -14,6 +14,11 @@ CONFIGS = {
     "evo_geom_lowmut": (evolutionary, dict(crossover="geometric2d", mutation_rate=0.05, sigma0=0.05)),
     "slsqp_it200": (multistart_slsqp, dict(maxiter=200)),
     "slsqp_it500": (multistart_slsqp, dict(maxiter=500)),
+    "slsqp": (multistart_slsqp, {}),
+    "bh_mix": (basin_hopping, dict(perturb="mix")),
+    "bh_jitter02": (basin_hopping, dict(perturb="jitter", sigma=0.02)),
+    "bh_jitter05": (basin_hopping, dict(perturb="jitter", sigma=0.05)),
+    "bh_relocate2": (basin_hopping, dict(perturb="relocate", relocate=2)),
 }
 
 def job(args):

@@ -62,3 +62,30 @@ maxiter made no difference (SLSQP converged in under 200 iterations every time).
 70-84 s per run here, longer than an evolutionary run in the committed demo (about 61 s, from
 results/demo at commit ae27c9e), so the demo gives SLSQP **100 starts** with maxiter 500. Its
 measured seconds per run are reported next to the other arms.
+
+## Run 4: basin hopping vs multistart SLSQP, 100 refinements each
+
+Command: `python experiments/explore_circle_packing.py 100 slsqp,bh_mix,bh_jitter02,bh_jitter05,bh_relocate2`
+(15 runs in parallel; budget = SLSQP refinements, one evaluator call each)
+
+```
+slsqp              seed=100 best=2.620255 wall=46.2s
+slsqp              seed=101 best=2.621863 wall=42.4s
+slsqp              seed=102 best=2.622055 wall=47.0s
+bh_mix             seed=100 best=2.630946 wall=33.8s
+bh_mix             seed=101 best=2.635957 wall=28.9s
+bh_mix             seed=102 best=2.629811 wall=32.2s
+bh_jitter02        seed=100 best=2.631704 wall=28.0s
+bh_jitter02        seed=101 best=2.630805 wall=25.0s
+bh_jitter02        seed=102 best=2.623405 wall=31.0s
+bh_jitter05        seed=100 best=2.635957 wall=40.5s
+bh_jitter05        seed=101 best=2.635957 wall=37.9s
+bh_jitter05        seed=102 best=2.635957 wall=38.5s
+bh_relocate2       seed=100 best=2.630687 wall=38.4s
+bh_relocate2       seed=101 best=2.628496 wall=40.3s
+bh_relocate2       seed=102 best=2.625919 wall=40.3s
+```
+
+`bh_jitter05` (perturb = jitter every centre by N(0, 0.05), pool of 3, 10 initial starts) reached
+the same value, 2.635957, on all three tuning seeds, and was not slower than plain multistart, so the
+demo uses it with 100 refinements.

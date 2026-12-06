@@ -51,3 +51,25 @@ def test_multistart_is_deterministic_and_counts_starts():
     a = run_search(multistart_slsqp, "slsqp", CachedEvaluator(CirclePacking()), budget=3, seed=4)
     b = run_search(multistart_slsqp, "slsqp", CachedEvaluator(CirclePacking()), budget=3, seed=4)
     assert len(a.scores) == 3 and a.scores == b.scores
+
+
+def test_basin_hopping_deterministic_budget_and_not_worse_than_its_starts():
+    from evalbench.problems.circle_packing.local_search import basin_hopping
+
+    kw = dict(budget=6, seed=2, n_init=3, pool=2, sigma=0.05, perturb="jitter")
+    a = run_search(basin_hopping, "bh", CachedEvaluator(CirclePacking()), **kw)
+    b = run_search(basin_hopping, "bh", CachedEvaluator(CirclePacking()), **kw)
+    assert len(a.scores) == 6 and a.scores == b.scores
+    assert a.best_score >= max(a.scores[:3])
+
+
+def test_perturbations_stay_in_the_square():
+    from evalbench.problems.circle_packing.local_search import _perturb
+
+    rng = np.random.default_rng(0)
+    c = rng.random((26, 2))
+    for kind in ("jitter", "relocate", "mix"):
+        p = _perturb(c, rng, kind, sigma=0.5, relocate=2)
+        assert p.shape == c.shape and p.min() >= 0 and p.max() <= 1
+    moved = (_perturb(c, rng, "relocate", 0.05, 2) != c).any(axis=1).sum()
+    assert moved <= 2
