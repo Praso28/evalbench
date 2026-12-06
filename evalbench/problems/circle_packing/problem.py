@@ -9,13 +9,16 @@ radii are the solution of a linear program:
 
 solved with scipy's HiGHS. The LP solution can violate constraints by up to the
 solver's feasibility tolerance, so every radius is shrunk by a margin. The margin
-is the SMALLEST value in MARGINS that the independent stdlib validator (zero
-tolerance, unchanged) accepts; usually 0 or 1e-15, occasionally up to 1e-8.
+is the SMALLEST value in MARGINS that the independent stdlib validator accepts.
+The validator decides every constraint exactly (rational arithmetic on the float
+values, zero tolerance).
 Score = validated sum of radii; if no margin up to 1e-6 validates, the packing
 is invalid and scores 0.
 
 Version 1 used a fixed 1e-6 margin, which cost 26 x 1e-6 = 2.6e-5 of score on
-every packing.
+every packing. Version 2 introduced the margin ladder, but its validator compared
+floats (math.hypot), which accepted some packings that overlap by ~1e-17 in exact
+arithmetic (5 of 60 sampled outputs). Version 3 uses the exact validator.
 """
 
 from __future__ import annotations
@@ -53,7 +56,7 @@ def lp_radii(centres: np.ndarray) -> tuple[np.ndarray, float]:
 
 class CirclePacking(Evaluator):
     problem_id = "circle_packing"
-    version = "2"  # v2: smallest validator-accepted margin instead of a fixed 1e-6
+    version = "3"  # v3: margin ladder checked by the exact validator (v2: float validator)
 
     def __init__(self, n: int = 26):
         self.n = n
