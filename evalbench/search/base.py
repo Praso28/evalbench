@@ -34,6 +34,8 @@ class SearchResult:
     elapsed: list[float] = field(default_factory=list)  # seconds since start; not deterministic
     cache_hits: int = 0
     wall_seconds: float = 0.0
+    #: (call index, candidate) every time the best score improved
+    improvements: list[tuple[int, np.ndarray]] = field(default_factory=list)
 
 
 def run_search(
@@ -61,6 +63,7 @@ def run_search(
         res.valid.append(r.valid)
         if r.score > res.best_score:
             res.best_score, res.best_x = r.score, x.copy()
+            res.improvements.append((len(res.scores) - 1, res.best_x))
         res.best_so_far.append(res.best_score)
         res.elapsed.append(time.perf_counter() - t0)
         return r.score

@@ -6,6 +6,7 @@ from evalbench.search.base import run_search
 from evalbench.problems.circle_packing.local_search import basin_hopping, multistart_slsqp
 from evalbench.search.evolutionary import evolutionary
 from evalbench.search.random_search import random_search
+from evalbench.search.cmaes import cmaes
 
 CONFIGS = {
     "random": (random_search, {}),
@@ -19,6 +20,10 @@ CONFIGS = {
     "bh_jitter02": (basin_hopping, dict(perturb="jitter", sigma=0.02)),
     "bh_jitter05": (basin_hopping, dict(perturb="jitter", sigma=0.05)),
     "bh_relocate2": (basin_hopping, dict(perturb="relocate", relocate=2)),
+    "cma_s01": (cmaes, dict(sigma0=0.1)),
+    "cma_s02": (cmaes, dict(sigma0=0.2)),
+    "cma_s03": (cmaes, dict(sigma0=0.3)),
+    "cma_s02_pop32": (cmaes, dict(sigma0=0.2, popsize=32)),
 }
 
 def job(args):

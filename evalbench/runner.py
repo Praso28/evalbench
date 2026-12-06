@@ -26,12 +26,13 @@ from evalbench.core.cache import CachedEvaluator
 from evalbench.core.store import write_json, write_jsonl
 from evalbench.problems.registry import ProblemUnavailable, make_problem
 from evalbench.problems.circle_packing.local_search import basin_hopping, multistart_slsqp
+from evalbench.search.cmaes import cmaes
 from evalbench.search.base import run_search
 from evalbench.search.evolutionary import evolutionary
 from evalbench.search.random_search import random_search
 
 ALGORITHMS = {"random": random_search, "evolutionary": evolutionary, "multistart_slsqp": multistart_slsqp,
-              "basin_hopping": basin_hopping}
+              "basin_hopping": basin_hopping, "cmaes": cmaes}
 
 
 def _git(*args: str) -> str | None:

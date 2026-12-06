@@ -23,7 +23,43 @@ def _rel(path: Path, start: Path) -> str:
     return Path(os.path.relpath(path, start)).as_posix()
 
 
-PAIRS = [("evolutionary", "random"), ("multistart_slsqp", "evolutionary"), ("basin_hopping", "multistart_slsqp")]
+PAIRS = [("evolutionary", "random"), ("cmaes", "evolutionary"), ("multistart_slsqp", "cmaes"),
+         ("multistart_slsqp", "evolutionary"), ("basin_hopping", "multistart_slsqp")]
+#: Fixed before the 20-seed study was run (see the exploration plan); not tuned to the results.
+CIRCLE_TARGETS = (2.63, 2.635)
+N_BOOT = 10_000
+
+
+def bootstrap_mean_diff(a: np.ndarray, b: np.ndarray, n_boot: int = N_BOOT, seed: int = 0) -> tuple[float, float, float]:
+    """Mean(a) - mean(b) and a 95% percentile bootstrap interval (each arm resampled on its own)."""
+    rng = np.random.default_rng(seed)
+    d = (a[rng.integers(0, len(a), (n_boot, len(a)))].mean(1)
+         - b[rng.integers(0, len(b), (n_boot, len(b)))].mean(1))
+    lo, hi = np.quantile(d, [0.025, 0.975])
+    return float(a.mean() - b.mean()), float(lo), float(hi)
+
+
+def targets_section(traces: list[dict], targets=CIRCLE_TARGETS) -> list[str]:
+    algos = sorted({t["algorithm"] for t in traces})
+    out = ["### Reaching fixed targets", "",
+           "Targets fixed in advance: " + ", ".join(str(t) for t in targets) + ". For each arm: runs whose best "
+           "reached the target, and among those the median evaluator call and median elapsed seconds at which "
+           "it was first reached.", "",
+           "| algorithm | " + " | ".join(f"reached {t} | median call | median s" for t in targets) + " |",
+           "|---|" + "---:|---:|---:|" * len(targets)]
+    for a in algos:
+        ts = [t for t in traces if t["algorithm"] == a]
+        cells = []
+        for target in targets:
+            hits = [(next(i for i, v in enumerate(t["scores"]) if v >= target), t) for t in ts if max(t["scores"]) >= target]
+            if hits:
+                calls = [i + 1 for i, _ in hits]
+                secs = [t["elapsed"][i] for i, t in hits]
+                cells += [f"{len(hits)}/{len(ts)}", f"{np.median(calls):g}", f"{np.median(secs):.1f}"]
+            else:
+                cells += [f"0/{len(ts)}", "-", "-"]
+        out.append(f"| {a} | " + " | ".join(cells) + " |")
+    return out
 
 
 def equal_budget_section(summary: dict, nd: int = 6) -> list[str]:
@@ -57,11 +93,14 @@ def equal_budget_section(summary: dict, nd: int = 6) -> list[str]:
             if a1 in algos and a2 in algos:
                 u = mannwhitneyu(best[a1], best[a2], alternative="two-sided")
                 wins = sum(per_seed[(a1, s_)] > per_seed[(a2, s_)] for s_ in seeds)
+                diff, lo, hi = bootstrap_mean_diff(best[a1], best[a2])
                 out.append(f"- {a1} beat {a2} on **{wins} of {len(seeds)}** seeds; Mann-Whitney U (two-sided) = "
-                           f"{u.statistic:.1f}, p = {u.pvalue:.4g}.")
+                           f"{u.statistic:.1f}, p = {u.pvalue:.4g}; mean difference {diff:+.{nd}f}, "
+                           f"95% bootstrap interval [{lo:+.{nd}f}, {hi:+.{nd}f}].")
         out += ["", f"With {len(seeds)} seeds per arm the test has low power: even when every run of one arm "
                 f"beats every run of the other, the exact two-sided p-value cannot go below "
-                f"{2 / comb(2 * len(seeds), len(seeds)):.4g}."]
+                f"{2 / comb(2 * len(seeds), len(seeds)):.4g}. Bootstrap intervals: percentile method, "
+                f"{N_BOOT} resamples of each arm's seeds, numpy seed 0; with few seeds they are rough too."]
     if summary.get("wall_seconds") is not None:
         hits = sum(r["cache_hits"] for r in runs)
         out += ["", f"Wall time for this problem: {summary['wall_seconds']:.1f} s (all jobs, in parallel). Cache hits: {hits}."]
@@ -95,8 +134,9 @@ def circle_packing_section(pdir: Path, report_dir: Path) -> list[str]:
     lines = [f"## Circle packing, n = {n}", "",
              "Maximise the sum of radii of n non-overlapping circles inside the unit square. "
              "Candidate = n centres; radii are the LP optimum for those centres, shrunk by the "
-             "smallest margin (0 to 1e-6) that an independent stdlib validator with zero tolerance accepts. Arms: random search, "
-             "evolutionary search, and multistart SLSQP (random start, then a gradient-based local "
+             "smallest margin (0 to 1e-6) that an independent stdlib validator accepts; the validator decides "
+             "every constraint exactly (rational arithmetic, zero tolerance). Arms: random search, "
+             "evolutionary search, CMA-ES (if configured), multistart SLSQP (random start, then a gradient-based local "
              "optimiser moves centres and radii together; only its centres are kept and scored by "
              "the same evaluator), and basin hopping (keep the best 3 SLSQP layouts, jitter one, re-run SLSQP, keep "
              "it if it scores higher; same budget unit as multistart SLSQP).", ""]
@@ -104,7 +144,9 @@ def circle_packing_section(pdir: Path, report_dir: Path) -> list[str]:
     lines += ["", f"![convergence]({_rel(figs / 'circle_packing_convergence.png', report_dir)})", "",
               "Line = median best-so-far across seeds; band = min to max across seeds. Log x axis.", "",
               f"![convergence vs time]({_rel(figs / 'circle_packing_convergence_time.png', report_dir)})", "",
-              "Same runs against elapsed seconds (measured, so not exactly reproducible; one line per run).", "",
+              "Same runs against elapsed seconds (measured, so not exactly reproducible; one line per run).", ""]
+    lines += targets_section(traces)
+    lines += ["",
               "### Best packing found", "",
               f"- Sum of radii: **{rep.sum_radii:.6f}** ({best['algorithm']}, seed {best['seed']}, "
               f"budget {best['budget']} evaluations)",
