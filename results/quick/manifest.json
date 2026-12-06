@@ -1,0 +1,66 @@
+{
+  "started_utc": "2026-12-06T19:21:41+00:00",
+  "wall_seconds": 15.214209199883044,
+  "command": "python.exe -m evalbench demo --quick --no-cache",
+  "config": {
+    "seeds": [
+      0,
+      1
+    ],
+    "problems": {
+      "circle_packing": {
+        "n": 26,
+        "budget": 300,
+        "algorithms": {
+          "random": {},
+          "evolutionary": {
+            "pop_size": 32,
+            "elites": 2,
+            "crossover": "block",
+            "block": 2,
+            "mutation_rate": 0.2,
+            "sigma0": 0.1
+          }
+        }
+      },
+      "ns3_detector": {
+        "budget": 40,
+        "include_baseline": true,
+        "train_split": "train",
+        "algorithms": {
+          "random": {},
+          "evolutionary": {
+            "pop_size": 16,
+            "elites": 2,
+            "crossover": "block",
+            "block": 1,
+            "mutation_rate": 0.2,
+            "sigma0": 0.1
+          }
+        }
+      }
+    }
+  },
+  "cache_dir": null,
+  "git_commit": "ae27c9e999ce0fff54665d0ba696faa31725349b",
+  "git_dirty": false,
+  "python": "3.11.9",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2"
+  },
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu_count": 18,
+  "workers": 16,
+  "problems": {
+    "circle_packing": {
+      "status": "ok",
+      "wall_seconds": 2.736125099938363
+    },
+    "ns3_detector": {
+      "status": "ok",
+      "wall_seconds": 6.840949000092223
+    }
+  }
+}

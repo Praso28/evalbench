@@ -1,5 +1,90 @@
 # evalbench
 
-Work in progress. Give a problem and an eval, search candidate solutions against it, and measure improvement over a baseline.
+[![CI](https://github.com/Praso28/evalbench/actions/workflows/ci.yml/badge.svg)](https://github.com/Praso28/evalbench/actions/workflows/ci.yml)
 
-Nothing here is measured yet; this README will only quote numbers from the committed report.
+You give it a problem and an eval. It searches for candidate solutions against that eval and measures how much they improve over a baseline: random search and an evolutionary search, each with the same evaluation budget, 5 seeds each, with an exact-replay check.
+
+Two problems:
+
+1. **Circle packing, n = 26**: place 26 circles in the unit square and maximise the sum of their radii. An independent validator checks every packing.
+2. **Detector threshold tuning for [ns3-agentic](https://github.com/Praso28/ns3-agentic)** (my earlier project): tune the 11 anomaly thresholds of its fault detector. The eval runs the repo's own unmodified code, tunes on one set of scenarios and reports on scenarios the search never saw.
+
+Every number below is copied from [`reports/REPORT.md`](reports/REPORT.md). That file is generated from the committed run in [`results/demo/`](results/demo) by `python -m evalbench demo`, at code commit `ae27c9e`.
+
+## Run it
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+python -m evalbench demo           # both problems -> results/demo/ and reports/REPORT.md
+python -m pytest                   # 86 tests
+```
+
+`demo` clones ns3-agentic at its pinned commit into `third_party/` if it isn't there already. Use `--no-fetch` to skip that, or set `NS3_AGENTIC_PATH` to use your own copy. If the repo isn't available, that problem is marked "Not run" in the report and its tests are skipped. `python -m evalbench demo --quick` runs the same pipeline with tiny budgets. The committed quick run took 15.2 s (`results/quick/manifest.json`).
+
+On my laptop (18 logical CPUs, 16 worker processes) the committed demo run took **167.5 s** (from `results/demo/manifest.json`). Dependencies: numpy, scipy, matplotlib.
+
+## Results
+
+### 1. Circle packing, n = 26 (10,000 evaluations per run, 5 seeds)
+
+| | mean best sum of radii | std | min | max |
+|---|---:|---:|---:|---:|
+| evolutionary | 2.417206 | 0.039314 | 2.350389 | 2.449495 |
+| random | 1.819049 | 0.035535 | 1.774692 | 1.856100 |
+
+- Evolutionary beat random on 5 of 5 seeds. Mann-Whitney U = 25.0, p = 0.007937. With 5 runs per arm, that is the smallest p-value the test can give.
+- **Best packing found: sum of radii 2.449495** (evolutionary, seed 3, 10,000 evaluations). The independent validator confirms it is valid. Circles: [`results/demo/circle_packing/best_packing.json`](results/demo/circle_packing/best_packing.json).
+- This is **not** a record and I don't claim it is close to one. Published results for n = 26 are higher (see the AlphaEvolve paper and the follow-up work it cites). I haven't checked those numbers myself, so none are quoted here.
+
+![circle packing convergence](reports/figures/circle_packing_convergence.png)
+
+### 2. ns3-agentic detector tuning (500 evaluations per run, 5 seeds)
+
+Score: macro-F1 per time step over {NONE, F1 node failure, F2 congestion, F3 link degradation}. The search only sees the train split.
+
+| split | default thresholds | evolutionary, tuned (mean ± std) | random, tuned (mean ± std) |
+|---|---:|---:|---:|
+| train (searched on) | 0.7231 | 0.9981 ± 0.0012 | 0.9821 ± 0.0206 |
+| held-out generated scenarios | 0.7551 | 0.9971 ± 0.0020 | 0.9833 ± 0.0190 |
+| held-out: repo's own 4 scenarios × 5 new noise seeds | 0.7803 | 1.0000 ± 0.0000 | 0.9986 ± 0.0031 |
+
+- **What changed:** the repo's README already notes that link degradation (F3) is often misread as congestion (F2). With the default thresholds, 185 of 250 F3 steps on the repo's scenarios are diagnosed as F2 (F3 F1-score 0.4127). With the best-on-train thresholds, all 250 are diagnosed as F3. The false-alarm rate stays at 0.0000.
+- Evolutionary beat random on 4 of 5 seeds (p = 0.03615). Both reach close to the maximum score, so this problem doesn't separate the two methods well.
+- **Closed loop** (the repo's full detect → act → verify pipeline, one noise seed per scenario): on `f3_network`, the defaults produce 3 escalated incidents. The tuned thresholds produce none. **This is not a fix:** the fault is now diagnosed correctly as F3, and the repo's planner only advises on F3 and never acts. On `combo`, it goes from 5 entries (2 resolved, 3 escalated) to 2 entries (2 resolved, 0 escalated).
+
+### Reproducibility
+
+I replayed the demo config with the cache off. All 20 (problem, algorithm, seed) score traces were **identical** to the committed run (drift section of the report). The replay itself is not committed because it is 5 MB. Reproduce it with `make drift`. CI runs the quick config twice with no cache and fails unless the two runs match exactly.
+
+## How it works
+
+```
+evalbench/core/       Evaluator interface (candidate in -> score + metrics out), on-disk cache,
+                      JSONL store, drift check (compares two runs trace by trace)
+evalbench/search/     budget-enforced loop, random search, evolutionary search
+                      (tournament selection, crossover, shrinking Gaussian mutation, elitism)
+evalbench/problems/   circle_packing/ (LP evaluator + stdlib validator), ns3_detector/ (adapter)
+evalbench/report/     REPORT.md + figures, generated from the run files only
+experiments/          how the evolutionary settings were chosen (on seeds not used for reporting)
+```
+
+- **Fair comparison:** every call to the objective counts against the budget, cache hits included. Both algorithms use exactly the same number of evaluations; the run aborts if they don't.
+- **Circle eval:** a candidate is 26 centres. For fixed centres, the best radii come from a linear program (scipy HiGHS). Each radius is shrunk by 1e-6 so the solver's tolerance can't cause an overlap. A separate pure-stdlib validator, which shares no code with the evaluator, then checks containment and overlap with zero tolerance.
+- **ns3 eval:** scenario → the repo's seeded `ScenarioRunner` → its `parse_raw_record` → its `Observer(thresholds=…)` + `Diagnoser`. It's open loop: no actions are taken, so the metric streams don't depend on the candidate. Labels come from the scenario files, and a test checks them against the simulator's internal state at every step. Data: 24 generated train scenarios, 24 held-out generated scenarios, and the repo's 4 scenarios with unseen noise seeds ([`data/ns3_scenarios/`](data/ns3_scenarios), from `scripts/generate_ns3_scenarios.py`).
+- **Tests:** an independent validator test for each problem; LP results checked against hand-computed cases; 50 random evaluator outputs re-checked by the validator; labels and macro-F1 checked by hand; determinism, exact budgets, elitism, cache, drift, and the full pipeline from run to report.
+
+## Limits (read these)
+
+- **Simulation, not real ns-3.** All ns3 numbers come from the repo's simulation engine. Its README says the default thresholds were tuned for real ns-3, so the tuned thresholds could be worse there. Real ns-3 is **not measured**, and I no longer have Jetson hardware.
+- **The simulator is easy.** Its faults are abrupt and large, so tuned macro-F1 reaches 0.99–1.00. That says more about the simulator than about the detector.
+- **I wrote the scenario generator and the labels.** Gains on generated scenarios may partly reflect my generator. The repo's own 4 scenarios are the most independent check, but they are only 4 fault patterns.
+- **Labeling choice:** in the simulator, a node failure only clears on `restart_node`. In open loop, F1 therefore lasts until the end of the scenario, and the labels follow that.
+- **Closed loop is a spot check:** one fixed noise seed (7) per scenario. Thresholds are injected by replacing `Observer` inside `src.agent.main`, because `AgentCore` doesn't take thresholds as a parameter.
+- **Random search is a weak baseline** in 52 dimensions, so evolutionary search beating it on circle packing is expected. The point of the project is the harness: fair budgets, independent validation, held-out evaluation and exact replay.
+- **Hyperparameters:** circle-packing settings were picked on seeds 100–102 ([`experiments/TUNING_LOG.md`](experiments/TUNING_LOG.md)). The ns3 settings were not tuned. Not measured: other budgets, other population sizes, other values of n.
+- **Low statistical power:** 5 seeds per arm.
+- **Cross-platform replay** (the committed Windows run vs Linux CI) is **not verified**. CI compares them but doesn't fail on a mismatch, because float results from the LP solver may differ between platforms.
+- **Cache hits:** about 1% of circle-packing evaluations (111 of 100,000) were repeat candidates, mostly from mutation being clipped back to the bounds. They still count against the budget.
+- No LLM is used anywhere, and no paid API calls were made.
