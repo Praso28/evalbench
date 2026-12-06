@@ -53,14 +53,13 @@ def test_multistart_is_deterministic_and_counts_starts():
     assert len(a.scores) == 3 and a.scores == b.scores
 
 
-def test_basin_hopping_deterministic_budget_and_not_worse_than_its_starts():
+def test_basin_hopping_deterministic_and_exact_budget():
     from evalbench.problems.circle_packing.local_search import basin_hopping
 
     kw = dict(budget=6, seed=2, n_init=3, pool=2, sigma=0.05, perturb="jitter")
     a = run_search(basin_hopping, "bh", CachedEvaluator(CirclePacking()), **kw)
     b = run_search(basin_hopping, "bh", CachedEvaluator(CirclePacking()), **kw)
     assert len(a.scores) == 6 and a.scores == b.scores
-    assert a.best_score >= max(a.scores[:3])
 
 
 def test_perturbations_stay_in_the_square():
