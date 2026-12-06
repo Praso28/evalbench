@@ -16,7 +16,7 @@
       }
     }
   },
-  "wall_seconds": 94.17480119992979,
+  "wall_seconds": 179.45038500009105,
   "runs": [
     {
       "algorithm": "random",
@@ -37,7 +37,7 @@
         4.576268024769203
       ],
       "cache_hits": 0,
-      "wall_seconds": 92.23326599993743
+      "wall_seconds": 165.07793779997155
     },
     {
       "algorithm": "random",
@@ -58,7 +58,7 @@
         1.8267578798951623
       ],
       "cache_hits": 0,
-      "wall_seconds": 92.82269840012304
+      "wall_seconds": 163.04044919996522
     },
     {
       "algorithm": "random",
@@ -79,7 +79,7 @@
         2.529795124552977
       ],
       "cache_hits": 0,
-      "wall_seconds": 92.91675029997714
+      "wall_seconds": 176.60934210009873
     },
     {
       "algorithm": "random",
@@ -99,8 +99,8 @@
         19.382152908327047,
         3.5938087339900484
       ],
-      "cache_hits": 0,
-      "wall_seconds": 92.3774337999057
+      "cache_hits": 1,
+      "wall_seconds": 175.1972654000856
     },
     {
       "algorithm": "random",
@@ -121,7 +121,7 @@
         3.355255521331327
       ],
       "cache_hits": 0,
-      "wall_seconds": 92.27826959989034
+      "wall_seconds": 162.66522639989853
     },
     {
       "algorithm": "evolutionary",
@@ -142,7 +142,7 @@
         3.3870261656148304
       ],
       "cache_hits": 1,
-      "wall_seconds": 91.30891809985042
+      "wall_seconds": 163.53881259984337
     },
     {
       "algorithm": "evolutionary",
@@ -162,8 +162,8 @@
         2.555735530480219,
         3.250033744880986
       ],
-      "cache_hits": 1,
-      "wall_seconds": 93.06029259995557
+      "cache_hits": 2,
+      "wall_seconds": 174.93602919997647
     },
     {
       "algorithm": "evolutionary",
@@ -183,8 +183,8 @@
         2.314986501024102,
         3.545658247778067
       ],
-      "cache_hits": 1,
-      "wall_seconds": 92.34983549988829
+      "cache_hits": 2,
+      "wall_seconds": 176.29162329994142
     },
     {
       "algorithm": "evolutionary",
@@ -204,8 +204,8 @@
         1.4068322432230647,
         4.054037798397773
       ],
-      "cache_hits": 2,
-      "wall_seconds": 92.52202569996007
+      "cache_hits": 3,
+      "wall_seconds": 175.9290501999203
     },
     {
       "algorithm": "evolutionary",
@@ -225,8 +225,8 @@
         2.9148010513522578,
         3.5893951708925926
       ],
-      "cache_hits": 0,
-      "wall_seconds": 92.6149335000664
+      "cache_hits": 1,
+      "wall_seconds": 164.28388349991292
     }
   ],
   "extras": {

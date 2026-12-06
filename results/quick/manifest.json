@@ -1,6 +1,6 @@
 {
-  "started_utc": "2026-12-06T19:21:41+00:00",
-  "wall_seconds": 15.214209199883044,
+  "started_utc": "2026-12-06T20:19:21+00:00",
+  "wall_seconds": 17.884236800018698,
   "command": "python.exe -m evalbench demo --quick --no-cache",
   "config": {
     "seeds": [
@@ -20,7 +20,13 @@
             "block": 2,
             "mutation_rate": 0.2,
             "sigma0": 0.1
+          },
+          "multistart_slsqp": {
+            "maxiter": 500
           }
+        },
+        "budgets": {
+          "multistart_slsqp": 3
         }
       },
       "ns3_detector": {
@@ -42,7 +48,7 @@
     }
   },
   "cache_dir": null,
-  "git_commit": "ae27c9e999ce0fff54665d0ba696faa31725349b",
+  "git_commit": "ce6c0f501d98b00d22107952e202c03798a965d2",
   "git_dirty": false,
   "python": "3.11.9",
   "packages": {
@@ -56,11 +62,11 @@
   "problems": {
     "circle_packing": {
       "status": "ok",
-      "wall_seconds": 2.736125099938363
+      "wall_seconds": 3.5965688000433147
     },
     "ns3_detector": {
       "status": "ok",
-      "wall_seconds": 6.840949000092223
+      "wall_seconds": 8.56177270016633
     }
   }
 }

@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/Praso28/evalbench/actions/workflows/ci.yml/badge.svg)](https://github.com/Praso28/evalbench/actions/workflows/ci.yml)
 
-You give it a problem and an eval. It searches for candidate solutions against that eval and measures how much they improve over a baseline: random search and an evolutionary search, each with the same evaluation budget, 5 seeds each, with an exact-replay check.
+You give it a problem and an eval. It searches for candidate solutions against that eval and measures how much they improve over a baseline: random search, an evolutionary search and (for circle packing) multistart SLSQP, 5 seeds each, compared at equal evaluations or at measured compute, with an exact-replay check.
 
 Two problems:
 
 1. **Circle packing, n = 26**: place 26 circles in the unit square and maximise the sum of their radii. An independent validator checks every packing.
 2. **Detector threshold tuning for [ns3-agentic](https://github.com/Praso28/ns3-agentic)** (my earlier project): tune the 11 anomaly thresholds of its fault detector. The eval runs the repo's own unmodified code, tunes on one set of scenarios and reports on scenarios the search never saw.
 
-Every number below is copied from [`reports/REPORT.md`](reports/REPORT.md). That file is generated from the committed run in [`results/demo/`](results/demo) by `python -m evalbench demo`, at code commit `ae27c9e`.
+Every number below is copied from [`reports/REPORT.md`](reports/REPORT.md). That file is generated from the committed run in [`results/demo/`](results/demo) by `python -m evalbench demo`, at code commit `ce6c0f5`.
 
 ## Run it
 
@@ -18,27 +18,31 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 python -m evalbench demo           # both problems -> results/demo/ and reports/REPORT.md
-python -m pytest                   # 86 tests
+python -m pytest                   # 90 tests
 ```
 
-`demo` clones ns3-agentic at its pinned commit into `third_party/` if it isn't there already. Use `--no-fetch` to skip that, or set `NS3_AGENTIC_PATH` to use your own copy. If the repo isn't available, that problem is marked "Not run" in the report and its tests are skipped. `python -m evalbench demo --quick` runs the same pipeline with tiny budgets. The committed quick run took 15.2 s (`results/quick/manifest.json`).
+`demo` clones ns3-agentic at its pinned commit into `third_party/` if it isn't there already. Use `--no-fetch` to skip that, or set `NS3_AGENTIC_PATH` to use your own copy. If the repo isn't available, that problem is marked "Not run" in the report and its tests are skipped. `python -m evalbench demo --quick` runs the same pipeline with tiny budgets. The committed quick run took 17.9 s (`results/quick/manifest.json`).
 
-On my laptop (18 logical CPUs, 16 worker processes) the committed demo run took **167.5 s** (from `results/demo/manifest.json`). Dependencies: numpy, scipy, matplotlib.
+On my laptop (18 logical CPUs, 16 worker processes) the committed demo run took **347.5 s** (from `results/demo/manifest.json`). Dependencies: numpy, scipy, matplotlib.
 
 ## Results
 
-### 1. Circle packing, n = 26 (10,000 evaluations per run, 5 seeds)
+### 1. Circle packing, n = 26 (5 seeds per arm)
 
-| | mean best sum of radii | std | min | max |
-|---|---:|---:|---:|---:|
-| evolutionary | 2.417206 | 0.039314 | 2.350389 | 2.449495 |
-| random | 1.819049 | 0.035535 | 1.774692 | 1.856100 |
+| | evaluator calls per run | mean seconds per run | mean best sum of radii | std | min | max |
+|---|---:|---:|---:|---:|---:|---:|
+| multistart SLSQP | 100 | 111.1 | 2.619789 | 0.003687 | 2.614768 | 2.624112 |
+| evolutionary | 10000 | 142.2 | 2.417206 | 0.039314 | 2.350389 | 2.449495 |
+| random | 10000 | 138.0 | 1.819049 | 0.035535 | 1.774692 | 1.856100 |
 
-- Evolutionary beat random on 5 of 5 seeds. Mann-Whitney U = 25.0, p = 0.007937. With 5 runs per arm, that is the smallest p-value the test can give.
-- **Best packing found: sum of radii 2.449495** (evolutionary, seed 3, 10,000 evaluations). The independent validator confirms it is valid. Circles: [`results/demo/circle_packing/best_packing.json`](results/demo/circle_packing/best_packing.json).
-- This is **not** a record and I don't claim it is close to one. Published results for n = 26 are higher (see the AlphaEvolve paper and the follow-up work it cites). I haven't checked those numbers myself, so none are quoted here.
+- **Fair comparison:** random and evolutionary get exactly equal evaluator calls. SLSQP does many internal solver steps per evaluator call, so it is compared on measured time instead: it was given 100 starts, chosen on tuning seeds so it uses no more time than evolutionary (111.1 s vs 142.2 s per run here).
+- SLSQP beat evolutionary on 5 of 5 seeds, and evolutionary beat random on 5 of 5 (Mann-Whitney U = 25.0, p = 0.007937 for both; with 5 runs per arm that is the smallest p-value the test can give).
+- **Best packing found: sum of radii 2.624112** (multistart SLSQP, seed 4). The independent validator confirms it is valid. Circles: [`results/demo/circle_packing/best_packing.json`](results/demo/circle_packing/best_packing.json).
+- **This is not a record.** Published results for n = 26 are higher. They are listed with sources in [`experiments/REFERENCES.md`](experiments/REFERENCES.md), and I have not re-verified them.
+- **What made the difference:** the evolutionary search moves centres blindly and lets the LP pick radii. SLSQP follows the gradient of all centres and radii together until nothing can grow, then the same LP and validator score the result.
 
 ![circle packing convergence](reports/figures/circle_packing_convergence.png)
+![circle packing convergence vs time](reports/figures/circle_packing_convergence_time.png)
 
 ### 2. ns3-agentic detector tuning (500 evaluations per run, 5 seeds)
 
@@ -56,7 +60,7 @@ Score: macro-F1 per time step over {NONE, F1 node failure, F2 congestion, F3 lin
 
 ### Reproducibility
 
-I replayed the demo config with the cache off. All 20 (problem, algorithm, seed) score traces were **identical** to the committed run (drift section of the report). The replay itself is not committed because it is 5 MB. Reproduce it with `make drift`. CI runs the quick config twice with no cache and fails unless the two runs match exactly.
+I replayed the demo config with the cache off. All 25 (problem, algorithm, seed) score traces were **identical** to the committed run (drift section of the report). The replay itself is not committed because it is 5 MB. Reproduce it with `make drift`. CI runs the quick config twice with no cache and fails unless the two runs match exactly.
 
 ## How it works
 
@@ -70,7 +74,8 @@ evalbench/report/     REPORT.md + figures, generated from the run files only
 experiments/          how the evolutionary settings were chosen (on seeds not used for reporting)
 ```
 
-- **Fair comparison:** every call to the objective counts against the budget, cache hits included. Both algorithms use exactly the same number of evaluations; the run aborts if they don't.
+- **Fair comparison:** every call to the objective counts against the budget, cache hits included, and a run aborts if it doesn't use exactly its budget. Random and evolutionary get equal evaluator calls; SLSQP is matched on measured time (see results).
+- **SLSQP arm** ([`local_search.py`](evalbench/problems/circle_packing/local_search.py)): random start → SLSQP over centres and radii with analytic Jacobians → only the refined centres are kept and scored by the normal evaluator. If SLSQP fails or collapses two circles onto one point (this happened during tuning; the evaluator scored it 0), the unrefined start is scored instead.
 - **Circle eval:** a candidate is 26 centres. For fixed centres, the best radii come from a linear program (scipy HiGHS). Each radius is shrunk by 1e-6 so the solver's tolerance can't cause an overlap. A separate pure-stdlib validator, which shares no code with the evaluator, then checks containment and overlap with zero tolerance.
 - **ns3 eval:** scenario → the repo's seeded `ScenarioRunner` → its `parse_raw_record` → its `Observer(thresholds=…)` + `Diagnoser`. It's open loop: no actions are taken, so the metric streams don't depend on the candidate. Labels come from the scenario files, and a test checks them against the simulator's internal state at every step. Data: 24 generated train scenarios, 24 held-out generated scenarios, and the repo's 4 scenarios with unseen noise seeds ([`data/ns3_scenarios/`](data/ns3_scenarios), from `scripts/generate_ns3_scenarios.py`).
 - **Tests:** an independent validator test for each problem; LP results checked against hand-computed cases; 50 random evaluator outputs re-checked by the validator; labels and macro-F1 checked by hand; determinism, exact budgets, elitism, cache, drift, and the full pipeline from run to report.
@@ -83,8 +88,9 @@ experiments/          how the evolutionary settings were chosen (on seeds not us
 - **Labeling choice:** in the simulator, a node failure only clears on `restart_node`. In open loop, F1 therefore lasts until the end of the scenario, and the labels follow that.
 - **Closed loop is a spot check:** one fixed noise seed (7) per scenario. Thresholds are injected by replacing `Observer` inside `src.agent.main`, because `AgentCore` doesn't take thresholds as a parameter.
 - **Random search is a weak baseline** in 52 dimensions, so evolutionary search beating it on circle packing is expected. The point of the project is the harness: fair budgets, independent validation, held-out evaluation and exact replay.
-- **Hyperparameters:** circle-packing settings were picked on seeds 100–102 ([`experiments/TUNING_LOG.md`](experiments/TUNING_LOG.md)). The ns3 settings were not tuned. Not measured: other budgets, other population sizes, other values of n.
+- **Hyperparameters:** circle-packing settings (including SLSQP's number of starts) were picked on seeds 100–102 ([`experiments/TUNING_LOG.md`](experiments/TUNING_LOG.md)). The ns3 settings were not tuned. Not measured: other budgets, other population sizes, other values of n, basin hopping, structured starting layouts.
+- **Time is noisy.** Seconds per run depend on the machine and on how many jobs ran at once (15 circle jobs shared 16 workers). The SLSQP-vs-evolutionary compute match holds for this run; it is not guaranteed on other hardware.
 - **Low statistical power:** 5 seeds per arm.
 - **Cross-platform replay** (the committed Windows run vs Linux CI) is **not verified**. CI compares them but doesn't fail on a mismatch, because float results from the LP solver may differ between platforms.
-- **Cache hits:** about 1% of circle-packing evaluations (111 of 100,000) were repeat candidates, mostly from mutation being clipped back to the bounds. They still count against the budget.
+- **Cache hits vary between runs; scores don't.** For the same seed, evolutionary search's first 32 candidates are identical to random search's first 32, and jobs share the on-disk cache. So the number of hits depends on which job writes first: 114 in the committed run. Hits still count against the budget, and the replay shows the scores are identical either way.
 - No LLM is used anywhere, and no paid API calls were made.
