@@ -64,3 +64,34 @@ def test_drift_tolerance(tmp_path):
     write_jsonl(tmp_path / "b" / "circle_packing" / "traces.jsonl", traces)
     assert compare_runs(a, tmp_path / "b")["verdict"] == "DRIFT"
     assert compare_runs(a, tmp_path / "b", tol=1e-9)["verdict"] == "no drift"
+
+
+def test_ns3_end_to_end_report(tmp_path):
+    import pytest
+
+    from evalbench.problems.ns3_detector.fetch import find_repo
+
+    if find_repo() is None:
+        pytest.skip("ns3-agentic repo not found")
+    cfg = {"seeds": [0], "problems": {"ns3_detector": {
+        "budget": 3, "include_baseline": True,
+        "algorithms": {"random": {}, "evolutionary": {"pop_size": 2, "elites": 1, "tournament": 2}}}}}
+    run_config(cfg, tmp_path / "run", cache_dir=None, workers=2)
+    traces = read_jsonl(tmp_path / "run" / "ns3_detector" / "traces.jsonl")
+    ex = read_json(tmp_path / "run" / "ns3_detector" / "summary.json")["extras"]
+    # first evaluation of every run is the repo default
+    assert all(t["scores"][0] == ex["baseline"]["train"]["macro_f1"] for t in traces)
+    assert set(ex["closed_loop"]["scenarios"]) == {"f1_failure", "f2_congestion", "f3_network", "combo"}
+    report = build_report(tmp_path / "run", tmp_path / "rep").read_text(encoding="utf-8")
+    assert "Closed loop" in report and f"{ex['baseline']['test_repo']['macro_f1']:.4f}" in report
+
+
+def test_skipped_problem_is_reported(tmp_path, monkeypatch):
+    monkeypatch.setenv("NS3_AGENTIC_PATH", str(tmp_path / "nowhere"))
+    import evalbench.problems.ns3_detector.fetch as fetch
+
+    monkeypatch.setattr(fetch, "DEFAULT_DIR", tmp_path / "nowhere")
+    cfg = {"seeds": [0], "problems": {"ns3_detector": {"budget": 3, "algorithms": {"random": {}}}}}
+    run_config(cfg, tmp_path / "run", cache_dir=None, workers=1)
+    report = build_report(tmp_path / "run", tmp_path / "rep").read_text(encoding="utf-8")
+    assert "**Not run:** ns3-agentic repo not found" in report

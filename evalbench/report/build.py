@@ -105,7 +105,7 @@ def _mean_std(vals: list[float]) -> str:
 
 def _confusion_md(m: dict) -> list[str]:
     cls = list(m)
-    out = ["| true \ predicted | " + " | ".join(cls) + " |", "|---|" + "---:|" * len(cls)]
+    out = ["| true (rows) / predicted (columns) | " + " | ".join(cls) + " |", "|---|" + "---:|" * len(cls)]
     out += [f"| {t} | " + " | ".join(str(m[t][p]) for p in cls) + " |" for t in cls]
     return out
 
