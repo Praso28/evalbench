@@ -137,6 +137,7 @@ def run_config(config: dict[str, Any], out_dir: str | Path, cache_dir: str | Non
         "cache_dir": _display_path(cache_dir),
         "git_commit": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--", "evalbench", "configs", "pyproject.toml")),
+        "git_dirty_paths": (_git("status", "--porcelain", "--", "evalbench", "configs", "pyproject.toml") or "").splitlines(),
         "python": platform.python_version(),
         "packages": {"numpy": np.__version__, "scipy": scipy.__version__, "matplotlib": matplotlib.__version__},
         "platform": platform.platform(),

@@ -52,8 +52,8 @@ def main():
     for b in map(Path, sys.argv[2:]):
         ma = json.loads((a / "manifest.json").read_text())
         mb = json.loads((b / "manifest.json").read_text())
-        print(f"\n### {a} ({ma['platform']}, numpy {ma['packages']['numpy']}, scipy {ma['packages']['scipy']})"
-              f" vs {b} ({mb['platform']}, numpy {mb['packages']['numpy']}, scipy {mb['packages']['scipy']})\n")
+        print(f"\n### {a.as_posix()} ({ma['platform']}, numpy {ma['packages']['numpy']}, scipy {ma['packages']['scipy']})"
+              f" vs {b.as_posix()} ({mb['platform']}, numpy {mb['packages']['numpy']}, scipy {mb['packages']['scipy']})\n")
         print("| problem | algorithm | seed | first differing call | diff there | max diff, same candidate | final best diff |")
         print("|---|---|---:|---:|---:|---:|---:|")
         for r in compare(a, b):

@@ -1,0 +1,25 @@
+{
+  "seeds": [
+    100,
+    101,
+    102
+  ],
+  "note": "Tuning seeds 100-102 through the real runner and evaluator v3, to check TUNING_LOG run 4 (2.635957 on all three).",
+  "problems": {
+    "circle_packing": {
+      "n": 26,
+      "budget": 10000,
+      "algorithms": {
+        "basin_hopping": {
+          "n_init": 10,
+          "pool": 3,
+          "perturb": "jitter",
+          "sigma": 0.05
+        }
+      },
+      "budgets": {
+        "basin_hopping": 100
+      }
+    }
+  }
+}

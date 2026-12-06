@@ -1,0 +1,99 @@
+{
+  "started_utc": "2026-12-06T22:01:16+00:00",
+  "wall_seconds": 37.19862481200005,
+  "command": "python -m evalbench demo --quick --no-cache --no-fetch --out results/ci_a --report-dir reports/ci_a",
+  "config": {
+    "seeds": [
+      0,
+      1
+    ],
+    "problems": {
+      "circle_packing": {
+        "n": 26,
+        "budget": 300,
+        "algorithms": {
+          "random": {},
+          "evolutionary": {
+            "pop_size": 32,
+            "elites": 2,
+            "crossover": "block",
+            "block": 2,
+            "mutation_rate": 0.2,
+            "sigma0": 0.1
+          },
+          "multistart_slsqp": {
+            "maxiter": 500
+          },
+          "basin_hopping": {
+            "n_init": 1,
+            "pool": 3,
+            "perturb": "jitter",
+            "sigma": 0.05
+          }
+        },
+        "budgets": {
+          "multistart_slsqp": 3,
+          "basin_hopping": 3
+        }
+      },
+      "ns3_detector": {
+        "budget": 40,
+        "include_baseline": true,
+        "train_split": "train",
+        "algorithms": {
+          "random": {},
+          "evolutionary": {
+            "pop_size": 16,
+            "elites": 2,
+            "crossover": "block",
+            "block": 1,
+            "mutation_rate": 0.2,
+            "sigma0": 0.1
+          }
+        }
+      },
+      "ns3_detector_robust": {
+        "budget": 40,
+        "include_baseline": true,
+        "train_split": "train_stress",
+        "algorithms": {
+          "random": {},
+          "evolutionary": {
+            "pop_size": 16,
+            "elites": 2,
+            "crossover": "block",
+            "block": 1,
+            "mutation_rate": 0.2,
+            "sigma0": 0.1
+          }
+        }
+      }
+    }
+  },
+  "cache_dir": null,
+  "git_commit": "c4d17d46f9fc3b88547ca1e441aee51cb26b09a3",
+  "git_dirty": false,
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "cpu_count": 4,
+  "workers": 4,
+  "problems": {
+    "circle_packing": {
+      "status": "ok",
+      "wall_seconds": 8.370446474999994
+    },
+    "ns3_detector": {
+      "status": "ok",
+      "wall_seconds": 9.979971058000046
+    },
+    "ns3_detector_robust": {
+      "status": "ok",
+      "wall_seconds": 9.736866282999927
+    }
+  }
+}
