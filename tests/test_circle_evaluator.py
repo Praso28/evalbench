@@ -46,3 +46,27 @@ def test_coincident_centres_are_valid_with_zero_radii():
     res = prob.evaluate(np.full(prob.dim, 0.5))
     assert res.valid
     assert res.score >= 0
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_margin_is_the_smallest_the_validator_accepts(seed):
+    from evalbench.problems.circle_packing.problem import MARGINS
+
+    prob = CirclePacking(26)
+    cand = np.random.default_rng(seed).random(prob.dim)
+    res = prob.evaluate(cand)
+    m = res.metrics["margin"]
+    centres = cand.reshape(26, 2)
+    r, _ = lp_radii(centres)
+    k = MARGINS.index(m)
+    for smaller in MARGINS[:k]:
+        rep = validate_packing(np.column_stack([centres, np.clip(r - smaller, 0, None)]).tolist())
+        assert not rep.valid
+    assert res.metrics["lp_objective"] - res.score <= 26 * m + 1e-12
+
+
+def test_margin_beats_old_fixed_margin():
+    prob = CirclePacking(26)
+    cand = np.random.default_rng(0).random(prob.dim)
+    res = prob.evaluate(cand)
+    assert res.score > res.metrics["lp_objective"] - 26 * SAFETY_MARGIN

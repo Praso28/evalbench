@@ -8,9 +8,14 @@ radii are the solution of a linear program:
               0 <= r_i <= min(x_i, y_i, 1 - x_i, 1 - y_i)
 
 solved with scipy's HiGHS. The LP solution can violate constraints by up to the
-solver's feasibility tolerance, so radii are shrunk by a small margin and then
-checked by the independent stdlib validator. Score = validated sum of radii;
-an invalid packing scores 0.
+solver's feasibility tolerance, so every radius is shrunk by a margin. The margin
+is the SMALLEST value in MARGINS that the independent stdlib validator (zero
+tolerance, unchanged) accepts; usually 0 or 1e-15, occasionally up to 1e-8.
+Score = validated sum of radii; if no margin up to 1e-6 validates, the packing
+is invalid and scores 0.
+
+Version 1 used a fixed 1e-6 margin, which cost 26 x 1e-6 = 2.6e-5 of score on
+every packing.
 """
 
 from __future__ import annotations
@@ -21,8 +26,10 @@ from scipy.optimize import linprog
 from evalbench.core.evaluator import EvalResult, Evaluator
 from evalbench.problems.circle_packing.validator import validate_packing
 
-#: Absolute shrink applied to every LP radius (HiGHS default feasibility tol is 1e-7).
+#: Largest absolute shrink ever applied to an LP radius (HiGHS feasibility tol is 1e-7).
 SAFETY_MARGIN = 1e-6
+#: Margins tried in order; the first one the validator accepts is used.
+MARGINS = (0.0,) + tuple(10.0**k for k in range(-15, -5))
 
 
 def lp_radii(centres: np.ndarray) -> tuple[np.ndarray, float]:
@@ -46,7 +53,7 @@ def lp_radii(centres: np.ndarray) -> tuple[np.ndarray, float]:
 
 class CirclePacking(Evaluator):
     problem_id = "circle_packing"
-    version = "1"
+    version = "2"  # v2: smallest validator-accepted margin instead of a fixed 1e-6
 
     def __init__(self, n: int = 26):
         self.n = n
@@ -59,20 +66,25 @@ class CirclePacking(Evaluator):
     def bounds(self):
         return np.zeros(self.dim), np.ones(self.dim)
 
-    def _solve(self, candidate: np.ndarray) -> tuple[np.ndarray, float]:
+    def _solve(self, candidate: np.ndarray):
+        """Returns (circles (n, 3), lp_objective, margin used or None, validation report)."""
         centres = np.clip(np.asarray(candidate, dtype=float).reshape(self.n, 2), 0.0, 1.0)
         radii, lp_obj = lp_radii(centres)
-        radii = np.clip(radii - SAFETY_MARGIN, 0.0, None)
-        return np.column_stack([centres, radii]), lp_obj
+        rep = None
+        for m in MARGINS:
+            circles = np.column_stack([centres, np.clip(radii - m, 0.0, None)])
+            rep = validate_packing(circles.tolist(), n_expected=self.n)
+            if rep.valid:
+                return circles, lp_obj, m, rep
+        return circles, lp_obj, None, rep
 
     def circles(self, candidate: np.ndarray) -> np.ndarray:
-        """(n, 3) array of (x, y, r) after LP and safety margin."""
+        """(n, 3) array of (x, y, r) after LP and the chosen margin."""
         return self._solve(candidate)[0]
 
     def evaluate(self, candidate: np.ndarray, seed: int = 0) -> EvalResult:
         # Deterministic: seed is unused, accepted for interface parity.
-        circles, lp_obj = self._solve(candidate)
-        rep = validate_packing(circles.tolist(), n_expected=self.n)
-        if not rep.valid:
+        _, lp_obj, margin, rep = self._solve(candidate)
+        if margin is None:
             return EvalResult(0.0, False, {"lp_objective": lp_obj, "errors": rep.errors[:5]})
-        return EvalResult(rep.sum_radii, True, {"lp_objective": lp_obj, "n": self.n})
+        return EvalResult(rep.sum_radii, True, {"lp_objective": lp_obj, "margin": margin, "n": self.n})

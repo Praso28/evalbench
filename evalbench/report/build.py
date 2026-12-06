@@ -94,8 +94,8 @@ def circle_packing_section(pdir: Path, report_dir: Path) -> list[str]:
 
     lines = [f"## Circle packing, n = {n}", "",
              "Maximise the sum of radii of n non-overlapping circles inside the unit square. "
-             "Candidate = n centres; radii are the LP optimum for those centres, shrunk by 1e-6 "
-             "and checked by an independent stdlib validator (zero tolerance). Arms: random search, "
+             "Candidate = n centres; radii are the LP optimum for those centres, shrunk by the "
+             "smallest margin (0 to 1e-6) that an independent stdlib validator with zero tolerance accepts. Arms: random search, "
              "evolutionary search, and multistart SLSQP (random start, then a gradient-based local "
              "optimiser moves centres and radii together; only its centres are kept and scored by "
              "the same evaluator), and basin hopping (keep the best 3 SLSQP layouts, jitter one, re-run SLSQP, keep "
