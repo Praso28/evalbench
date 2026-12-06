@@ -35,6 +35,9 @@ jobs:
       - name: Compare with the committed quick run (made on Windows; informational)
         continue-on-error: true
         run: python -m evalbench drift results/quick results/ci_a
+      - name: Where the Windows and Linux traces first differ (informational, see experiments/CROSS_PLATFORM.md)
+        if: always()
+        run: python experiments/cross_platform.py results/quick results/ci_a
       - uses: actions/upload-artifact@v4
         if: always()
         with:
