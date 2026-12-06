@@ -1,0 +1,14 @@
+{
+  "seeds": [0, 1],
+  "problems": {
+    "circle_packing": {
+      "n": 26,
+      "budget": 300,
+      "algorithms": {
+        "random": {},
+        "evolutionary": {"pop_size": 32, "elites": 2, "crossover": "block", "block": 2,
+                         "mutation_rate": 0.2, "sigma0": 0.1}
+      }
+    }
+  }
+}
