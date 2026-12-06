@@ -278,6 +278,896 @@
         "repo_scenario": "scenarios/combo.json",
         "noise_seed": 3004
       }
+    ],
+    "train_stress": [
+      {
+        "path": "train_stress/gen_200.json",
+        "noise_seed": 4000,
+        "stress": {
+          "scales": {
+            "latency": 1.274,
+            "throughput": 1.383,
+            "jitter": 0.896,
+            "packet_loss": 1.856
+          },
+          "drift": -0.001
+        }
+      },
+      {
+        "path": "train_stress/gen_201.json",
+        "noise_seed": 4001,
+        "stress": {
+          "scales": {
+            "latency": 0.659,
+            "throughput": 0.958,
+            "jitter": 1.01,
+            "packet_loss": 1.01
+          },
+          "drift": -0.077
+        }
+      },
+      {
+        "path": "train_stress/gen_202.json",
+        "noise_seed": 4002,
+        "stress": {
+          "scales": {
+            "latency": 1.467,
+            "throughput": 0.766,
+            "jitter": 1.745,
+            "packet_loss": 0.55
+          },
+          "drift": -0.04
+        }
+      },
+      {
+        "path": "train_stress/gen_203.json",
+        "noise_seed": 4003,
+        "stress": {
+          "scales": {
+            "latency": 0.942,
+            "throughput": 0.956,
+            "jitter": 1.011,
+            "packet_loss": 1.31
+          },
+          "drift": 0.107
+        }
+      },
+      {
+        "path": "train_stress/gen_204.json",
+        "noise_seed": 4004,
+        "stress": {
+          "scales": {
+            "latency": 0.965,
+            "throughput": 1.12,
+            "jitter": 1.353,
+            "packet_loss": 0.634
+          },
+          "drift": 0.068
+        }
+      },
+      {
+        "path": "train_stress/gen_205.json",
+        "noise_seed": 4005,
+        "stress": {
+          "scales": {
+            "latency": 1.69,
+            "throughput": 0.825,
+            "jitter": 1.484,
+            "packet_loss": 0.986
+          },
+          "drift": 0.025
+        }
+      },
+      {
+        "path": "train_stress/gen_206.json",
+        "noise_seed": 4006,
+        "stress": {
+          "scales": {
+            "latency": 1.688,
+            "throughput": 1.24,
+            "jitter": 1.544,
+            "packet_loss": 0.596
+          },
+          "drift": 0.089
+        }
+      },
+      {
+        "path": "train_stress/gen_207.json",
+        "noise_seed": 4007,
+        "stress": {
+          "scales": {
+            "latency": 0.747,
+            "throughput": 0.819,
+            "jitter": 0.962,
+            "packet_loss": 1.757
+          },
+          "drift": -0.143
+        }
+      },
+      {
+        "path": "train_stress/gen_208.json",
+        "noise_seed": 4008,
+        "stress": {
+          "scales": {
+            "latency": 0.677,
+            "throughput": 1.055,
+            "jitter": 1.76,
+            "packet_loss": 1.929
+          },
+          "drift": 0.016
+        }
+      },
+      {
+        "path": "train_stress/gen_209.json",
+        "noise_seed": 4009,
+        "stress": {
+          "scales": {
+            "latency": 1.507,
+            "throughput": 1.3,
+            "jitter": 1.081,
+            "packet_loss": 0.803
+          },
+          "drift": 0.095
+        }
+      },
+      {
+        "path": "train_stress/gen_210.json",
+        "noise_seed": 4010,
+        "stress": {
+          "scales": {
+            "latency": 0.856,
+            "throughput": 0.772,
+            "jitter": 1.088,
+            "packet_loss": 1.085
+          },
+          "drift": -0.116
+        }
+      },
+      {
+        "path": "train_stress/gen_211.json",
+        "noise_seed": 4011,
+        "stress": {
+          "scales": {
+            "latency": 1.132,
+            "throughput": 1.237,
+            "jitter": 1.32,
+            "packet_loss": 1.79
+          },
+          "drift": -0.127
+        }
+      },
+      {
+        "path": "train_stress/gen_212.json",
+        "noise_seed": 4012,
+        "stress": {
+          "scales": {
+            "latency": 0.684,
+            "throughput": 0.662,
+            "jitter": 1.397,
+            "packet_loss": 1.049
+          },
+          "drift": 0.14
+        }
+      },
+      {
+        "path": "train_stress/gen_213.json",
+        "noise_seed": 4013,
+        "stress": {
+          "scales": {
+            "latency": 0.984,
+            "throughput": 0.976,
+            "jitter": 1.594,
+            "packet_loss": 1.75
+          },
+          "drift": 0.056
+        }
+      },
+      {
+        "path": "train_stress/gen_214.json",
+        "noise_seed": 4014,
+        "stress": {
+          "scales": {
+            "latency": 1.552,
+            "throughput": 0.997,
+            "jitter": 1.748,
+            "packet_loss": 1.843
+          },
+          "drift": -0.046
+        }
+      },
+      {
+        "path": "train_stress/gen_215.json",
+        "noise_seed": 4015,
+        "stress": {
+          "scales": {
+            "latency": 0.613,
+            "throughput": 1.273,
+            "jitter": 1.296,
+            "packet_loss": 0.776
+          },
+          "drift": 0.143
+        }
+      },
+      {
+        "path": "train_stress/gen_216.json",
+        "noise_seed": 4016,
+        "stress": {
+          "scales": {
+            "latency": 1.671,
+            "throughput": 0.85,
+            "jitter": 0.72,
+            "packet_loss": 0.537
+          },
+          "drift": -0.052
+        }
+      },
+      {
+        "path": "train_stress/gen_217.json",
+        "noise_seed": 4017,
+        "stress": {
+          "scales": {
+            "latency": 1.227,
+            "throughput": 1.277,
+            "jitter": 0.823,
+            "packet_loss": 1.773
+          },
+          "drift": 0.067
+        }
+      },
+      {
+        "path": "train_stress/gen_218.json",
+        "noise_seed": 4018,
+        "stress": {
+          "scales": {
+            "latency": 1.646,
+            "throughput": 1.026,
+            "jitter": 1.54,
+            "packet_loss": 0.62
+          },
+          "drift": -0.019
+        }
+      },
+      {
+        "path": "train_stress/gen_219.json",
+        "noise_seed": 4019,
+        "stress": {
+          "scales": {
+            "latency": 0.62,
+            "throughput": 0.562,
+            "jitter": 1.225,
+            "packet_loss": 1.543
+          },
+          "drift": -0.144
+        }
+      },
+      {
+        "path": "train_stress/gen_220.json",
+        "noise_seed": 4020,
+        "stress": {
+          "scales": {
+            "latency": 1.69,
+            "throughput": 1.316,
+            "jitter": 0.608,
+            "packet_loss": 0.814
+          },
+          "drift": 0.118
+        }
+      },
+      {
+        "path": "train_stress/gen_221.json",
+        "noise_seed": 4021,
+        "stress": {
+          "scales": {
+            "latency": 1.321,
+            "throughput": 1.259,
+            "jitter": 1.693,
+            "packet_loss": 1.26
+          },
+          "drift": 0.149
+        }
+      },
+      {
+        "path": "train_stress/gen_222.json",
+        "noise_seed": 4022,
+        "stress": {
+          "scales": {
+            "latency": 0.651,
+            "throughput": 0.726,
+            "jitter": 1.412,
+            "packet_loss": 1.721
+          },
+          "drift": -0.055
+        }
+      },
+      {
+        "path": "train_stress/gen_223.json",
+        "noise_seed": 4023,
+        "stress": {
+          "scales": {
+            "latency": 1.022,
+            "throughput": 0.904,
+            "jitter": 0.724,
+            "packet_loss": 1.813
+          },
+          "drift": 0.019
+        }
+      }
+    ],
+    "test_stress": [
+      {
+        "path": "test_stress/gen_300.json",
+        "noise_seed": 5000,
+        "stress": {
+          "scales": {
+            "latency": 1.333,
+            "throughput": 1.277,
+            "jitter": 1.285,
+            "packet_loss": 1.284
+          },
+          "drift": 0.099
+        }
+      },
+      {
+        "path": "test_stress/gen_301.json",
+        "noise_seed": 5001,
+        "stress": {
+          "scales": {
+            "latency": 1.394,
+            "throughput": 0.951,
+            "jitter": 1.114,
+            "packet_loss": 1.893
+          },
+          "drift": 0.102
+        }
+      },
+      {
+        "path": "test_stress/gen_302.json",
+        "noise_seed": 5002,
+        "stress": {
+          "scales": {
+            "latency": 0.697,
+            "throughput": 1.315,
+            "jitter": 1.261,
+            "packet_loss": 1.219
+          },
+          "drift": -0.132
+        }
+      },
+      {
+        "path": "test_stress/gen_303.json",
+        "noise_seed": 5003,
+        "stress": {
+          "scales": {
+            "latency": 1.58,
+            "throughput": 1.048,
+            "jitter": 1.345,
+            "packet_loss": 1.533
+          },
+          "drift": 0.073
+        }
+      },
+      {
+        "path": "test_stress/gen_304.json",
+        "noise_seed": 5004,
+        "stress": {
+          "scales": {
+            "latency": 0.629,
+            "throughput": 0.824,
+            "jitter": 1.608,
+            "packet_loss": 1.589
+          },
+          "drift": 0.049
+        }
+      },
+      {
+        "path": "test_stress/gen_305.json",
+        "noise_seed": 5005,
+        "stress": {
+          "scales": {
+            "latency": 0.833,
+            "throughput": 1.259,
+            "jitter": 0.92,
+            "packet_loss": 1.054
+          },
+          "drift": -0.01
+        }
+      },
+      {
+        "path": "test_stress/gen_306.json",
+        "noise_seed": 5006,
+        "stress": {
+          "scales": {
+            "latency": 1.301,
+            "throughput": 0.913,
+            "jitter": 1.435,
+            "packet_loss": 1.961
+          },
+          "drift": -0.066
+        }
+      },
+      {
+        "path": "test_stress/gen_307.json",
+        "noise_seed": 5007,
+        "stress": {
+          "scales": {
+            "latency": 0.713,
+            "throughput": 1.358,
+            "jitter": 1.145,
+            "packet_loss": 1.531
+          },
+          "drift": 0.091
+        }
+      },
+      {
+        "path": "test_stress/gen_308.json",
+        "noise_seed": 5008,
+        "stress": {
+          "scales": {
+            "latency": 1.111,
+            "throughput": 1.033,
+            "jitter": 1.528,
+            "packet_loss": 1.237
+          },
+          "drift": 0.127
+        }
+      },
+      {
+        "path": "test_stress/gen_309.json",
+        "noise_seed": 5009,
+        "stress": {
+          "scales": {
+            "latency": 0.827,
+            "throughput": 0.642,
+            "jitter": 1.46,
+            "packet_loss": 1.299
+          },
+          "drift": -0.014
+        }
+      },
+      {
+        "path": "test_stress/gen_310.json",
+        "noise_seed": 5010,
+        "stress": {
+          "scales": {
+            "latency": 1.343,
+            "throughput": 1.241,
+            "jitter": 1.042,
+            "packet_loss": 1.604
+          },
+          "drift": -0.115
+        }
+      },
+      {
+        "path": "test_stress/gen_311.json",
+        "noise_seed": 5011,
+        "stress": {
+          "scales": {
+            "latency": 1.599,
+            "throughput": 1.166,
+            "jitter": 0.611,
+            "packet_loss": 1.754
+          },
+          "drift": 0.079
+        }
+      },
+      {
+        "path": "test_stress/gen_312.json",
+        "noise_seed": 5012,
+        "stress": {
+          "scales": {
+            "latency": 1.216,
+            "throughput": 0.581,
+            "jitter": 1.085,
+            "packet_loss": 1.369
+          },
+          "drift": -0.143
+        }
+      },
+      {
+        "path": "test_stress/gen_313.json",
+        "noise_seed": 5013,
+        "stress": {
+          "scales": {
+            "latency": 0.763,
+            "throughput": 0.524,
+            "jitter": 1.392,
+            "packet_loss": 0.58
+          },
+          "drift": 0.007
+        }
+      },
+      {
+        "path": "test_stress/gen_314.json",
+        "noise_seed": 5014,
+        "stress": {
+          "scales": {
+            "latency": 1.372,
+            "throughput": 1.459,
+            "jitter": 1.347,
+            "packet_loss": 0.536
+          },
+          "drift": 0.006
+        }
+      },
+      {
+        "path": "test_stress/gen_315.json",
+        "noise_seed": 5015,
+        "stress": {
+          "scales": {
+            "latency": 0.847,
+            "throughput": 1.131,
+            "jitter": 1.334,
+            "packet_loss": 1.059
+          },
+          "drift": 0.039
+        }
+      },
+      {
+        "path": "test_stress/gen_316.json",
+        "noise_seed": 5016,
+        "stress": {
+          "scales": {
+            "latency": 1.716,
+            "throughput": 1.084,
+            "jitter": 1.058,
+            "packet_loss": 0.667
+          },
+          "drift": -0.071
+        }
+      },
+      {
+        "path": "test_stress/gen_317.json",
+        "noise_seed": 5017,
+        "stress": {
+          "scales": {
+            "latency": 0.891,
+            "throughput": 0.677,
+            "jitter": 1.703,
+            "packet_loss": 0.952
+          },
+          "drift": 0.05
+        }
+      },
+      {
+        "path": "test_stress/gen_318.json",
+        "noise_seed": 5018,
+        "stress": {
+          "scales": {
+            "latency": 1.056,
+            "throughput": 1.177,
+            "jitter": 0.878,
+            "packet_loss": 1.98
+          },
+          "drift": -0.12
+        }
+      },
+      {
+        "path": "test_stress/gen_319.json",
+        "noise_seed": 5019,
+        "stress": {
+          "scales": {
+            "latency": 0.929,
+            "throughput": 0.612,
+            "jitter": 1.523,
+            "packet_loss": 0.718
+          },
+          "drift": 0.046
+        }
+      },
+      {
+        "path": "test_stress/gen_320.json",
+        "noise_seed": 5020,
+        "stress": {
+          "scales": {
+            "latency": 0.634,
+            "throughput": 0.697,
+            "jitter": 1.43,
+            "packet_loss": 0.84
+          },
+          "drift": -0.131
+        }
+      },
+      {
+        "path": "test_stress/gen_321.json",
+        "noise_seed": 5021,
+        "stress": {
+          "scales": {
+            "latency": 1.597,
+            "throughput": 0.642,
+            "jitter": 1.561,
+            "packet_loss": 0.54
+          },
+          "drift": -0.122
+        }
+      },
+      {
+        "path": "test_stress/gen_322.json",
+        "noise_seed": 5022,
+        "stress": {
+          "scales": {
+            "latency": 1.37,
+            "throughput": 1.157,
+            "jitter": 1.173,
+            "packet_loss": 1.291
+          },
+          "drift": -0.017
+        }
+      },
+      {
+        "path": "test_stress/gen_323.json",
+        "noise_seed": 5023,
+        "stress": {
+          "scales": {
+            "latency": 1.102,
+            "throughput": 0.943,
+            "jitter": 0.916,
+            "packet_loss": 1.224
+          },
+          "drift": 0.007
+        }
+      }
+    ],
+    "test_repo_stress": [
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 6000,
+        "stress": {
+          "scales": {
+            "latency": 0.841,
+            "throughput": 1.294,
+            "jitter": 0.72,
+            "packet_loss": 0.526
+          },
+          "drift": 0.123
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 6001,
+        "stress": {
+          "scales": {
+            "latency": 1.584,
+            "throughput": 1.063,
+            "jitter": 0.944,
+            "packet_loss": 0.774
+          },
+          "drift": 0.027
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 6002,
+        "stress": {
+          "scales": {
+            "latency": 0.632,
+            "throughput": 1.455,
+            "jitter": 1.222,
+            "packet_loss": 0.83
+          },
+          "drift": -0.024
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 6003,
+        "stress": {
+          "scales": {
+            "latency": 0.779,
+            "throughput": 1.311,
+            "jitter": 1.45,
+            "packet_loss": 0.922
+          },
+          "drift": -0.129
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f1_failure.json",
+        "noise_seed": 6004,
+        "stress": {
+          "scales": {
+            "latency": 1.049,
+            "throughput": 1.251,
+            "jitter": 1.692,
+            "packet_loss": 1.816
+          },
+          "drift": -0.045
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 6005,
+        "stress": {
+          "scales": {
+            "latency": 1.391,
+            "throughput": 1.188,
+            "jitter": 1.024,
+            "packet_loss": 1.44
+          },
+          "drift": -0.101
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 6006,
+        "stress": {
+          "scales": {
+            "latency": 1.464,
+            "throughput": 1.232,
+            "jitter": 1.305,
+            "packet_loss": 0.536
+          },
+          "drift": 0.104
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 6007,
+        "stress": {
+          "scales": {
+            "latency": 0.639,
+            "throughput": 0.918,
+            "jitter": 1.325,
+            "packet_loss": 1.033
+          },
+          "drift": 0.034
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 6008,
+        "stress": {
+          "scales": {
+            "latency": 0.615,
+            "throughput": 1.396,
+            "jitter": 0.816,
+            "packet_loss": 1.332
+          },
+          "drift": 0.075
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f2_congestion.json",
+        "noise_seed": 6009,
+        "stress": {
+          "scales": {
+            "latency": 1.353,
+            "throughput": 0.707,
+            "jitter": 1.793,
+            "packet_loss": 1.992
+          },
+          "drift": -0.053
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 6010,
+        "stress": {
+          "scales": {
+            "latency": 1.125,
+            "throughput": 1.099,
+            "jitter": 1.702,
+            "packet_loss": 1.861
+          },
+          "drift": 0.034
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 6011,
+        "stress": {
+          "scales": {
+            "latency": 0.969,
+            "throughput": 1.098,
+            "jitter": 0.853,
+            "packet_loss": 1.496
+          },
+          "drift": 0.114
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 6012,
+        "stress": {
+          "scales": {
+            "latency": 0.857,
+            "throughput": 0.657,
+            "jitter": 1.148,
+            "packet_loss": 0.737
+          },
+          "drift": -0.143
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 6013,
+        "stress": {
+          "scales": {
+            "latency": 1.341,
+            "throughput": 1.001,
+            "jitter": 1.501,
+            "packet_loss": 1.608
+          },
+          "drift": 0.087
+        }
+      },
+      {
+        "repo_scenario": "scenarios/f3_network.json",
+        "noise_seed": 6014,
+        "stress": {
+          "scales": {
+            "latency": 1.516,
+            "throughput": 0.94,
+            "jitter": 0.924,
+            "packet_loss": 1.46
+          },
+          "drift": -0.072
+        }
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 6015,
+        "stress": {
+          "scales": {
+            "latency": 1.046,
+            "throughput": 0.684,
+            "jitter": 0.899,
+            "packet_loss": 1.628
+          },
+          "drift": -0.102
+        }
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 6016,
+        "stress": {
+          "scales": {
+            "latency": 0.792,
+            "throughput": 1.097,
+            "jitter": 1.427,
+            "packet_loss": 1.68
+          },
+          "drift": 0.073
+        }
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 6017,
+        "stress": {
+          "scales": {
+            "latency": 1.478,
+            "throughput": 0.74,
+            "jitter": 0.892,
+            "packet_loss": 1.758
+          },
+          "drift": 0.15
+        }
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 6018,
+        "stress": {
+          "scales": {
+            "latency": 1.607,
+            "throughput": 1.023,
+            "jitter": 1.127,
+            "packet_loss": 1.281
+          },
+          "drift": 0.105
+        }
+      },
+      {
+        "repo_scenario": "scenarios/combo.json",
+        "noise_seed": 6019,
+        "stress": {
+          "scales": {
+            "latency": 1.558,
+            "throughput": 0.75,
+            "jitter": 0.779,
+            "packet_loss": 1.618
+          },
+          "drift": 0.058
+        }
+      }
     ]
   },
   "note": "generated by scripts/generate_ns3_scenarios.py; test_repo entries point into the ns3-agentic repo"

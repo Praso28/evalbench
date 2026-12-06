@@ -1,0 +1,34 @@
+{
+  "name": "gen_315_overlap",
+  "duration": 176,
+  "events": [
+    {
+      "time": 46,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.37,
+      "duration": 28
+    },
+    {
+      "time": 91,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.49,
+      "duration": 14
+    },
+    {
+      "time": 124,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 0.71,
+      "duration": 18
+    },
+    {
+      "time": 132,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 0.76,
+      "duration": 16
+    }
+  ]
+}

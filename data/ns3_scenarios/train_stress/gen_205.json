@@ -1,0 +1,20 @@
+{
+  "name": "gen_205",
+  "duration": 177,
+  "events": [
+    {
+      "time": 50,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 1.59,
+      "duration": 24
+    },
+    {
+      "time": 96,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 26
+    }
+  ]
+}

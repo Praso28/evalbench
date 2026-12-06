@@ -1,0 +1,13 @@
+{
+  "name": "gen_203",
+  "duration": 155,
+  "events": [
+    {
+      "time": 41,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.54,
+      "duration": 10
+    }
+  ]
+}

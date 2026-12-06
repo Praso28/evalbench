@@ -1,0 +1,27 @@
+{
+  "name": "gen_301",
+  "duration": 175,
+  "events": [
+    {
+      "time": 42,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 0.91,
+      "duration": 29
+    },
+    {
+      "time": 93,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.75,
+      "duration": 26
+    },
+    {
+      "time": 137,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 24
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "gen_307",
+  "duration": 190,
+  "events": [
+    {
+      "time": 50,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 0.94,
+      "duration": 23
+    },
+    {
+      "time": 109,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.72,
+      "duration": 22
+    },
+    {
+      "time": 152,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 28
+    }
+  ]
+}

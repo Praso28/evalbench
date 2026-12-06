@@ -24,6 +24,8 @@ def _ns3_detector(cfg: dict[str, Any]):
 FACTORIES: dict[str, Callable] = {
     "circle_packing": _circle_packing,
     "ns3_detector": _ns3_detector,
+    # Same detector, tuned on the stressed split (varied baselines, drift, overlaps).
+    "ns3_detector_robust": lambda cfg: _ns3_detector({**cfg, "train_split": cfg.get("train_split", "train_stress")}),
 }
 
 

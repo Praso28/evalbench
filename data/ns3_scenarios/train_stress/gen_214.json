@@ -1,0 +1,27 @@
+{
+  "name": "gen_214",
+  "duration": 183,
+  "events": [
+    {
+      "time": 49,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.09,
+      "duration": 17
+    },
+    {
+      "time": 89,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.51,
+      "duration": 16
+    },
+    {
+      "time": 127,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.41,
+      "duration": 12
+    }
+  ]
+}

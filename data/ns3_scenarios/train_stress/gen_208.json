@@ -1,0 +1,27 @@
+{
+  "name": "gen_208_overlap",
+  "duration": 167,
+  "events": [
+    {
+      "time": 43,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 1.35,
+      "duration": 28
+    },
+    {
+      "time": 61,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.22,
+      "duration": 23
+    },
+    {
+      "time": 100,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 1.58,
+      "duration": 18
+    }
+  ]
+}

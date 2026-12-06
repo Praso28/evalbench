@@ -1,0 +1,20 @@
+{
+  "name": "gen_322",
+  "duration": 195,
+  "events": [
+    {
+      "time": 42,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 0.98,
+      "duration": 19
+    },
+    {
+      "time": 94,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 0.97,
+      "duration": 14
+    }
+  ]
+}

@@ -46,7 +46,7 @@ def test_labels_match_simulator_internal_state():
     from src.simulation.scenario_runner import SimulationController
 
     ds = json.loads((DATA / "datasets.json").read_text())
-    for it in ds["splits"]["train"] + ds["splits"]["test_generated"]:
+    for it in [it for sp in ("train", "test_generated", "train_stress", "test_stress") for it in ds["splits"][sp]]:
         sc = json.loads((DATA / it["path"]).read_text())
         ctrl, events = SimulationController(seed=0), parse_fault_events(sc)
         for t, lab in enumerate(labels_for(sc)):

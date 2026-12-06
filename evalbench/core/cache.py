@@ -33,7 +33,8 @@ class CachedEvaluator:
         self._mem: dict[str, dict] = {}
         self._path: Path | None = None
         if cache_dir is not None:
-            d = Path(cache_dir) / f"{evaluator.problem_id}-v{evaluator.version}"
+            safe_id = "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in evaluator.problem_id)
+            d = Path(cache_dir) / f"{safe_id}-v{evaluator.version}"
             d.mkdir(parents=True, exist_ok=True)
             for f in sorted(d.glob("*.jsonl")):
                 for line in f.read_text(encoding="utf-8").splitlines():

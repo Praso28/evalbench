@@ -26,6 +26,7 @@ from evalbench.core.evaluator import EvalResult, Evaluator
 from evalbench.problems.ns3_detector.fetch import PINNED_COMMIT, find_repo, repo_commit
 from evalbench.problems.ns3_detector.labels import (
     TYPE_TO_CLASS, confusion, detection_delays, labels_for, scores_from_confusion)
+from evalbench.problems.ns3_detector.stress import apply_stress
 from evalbench.problems.registry import ProblemUnavailable
 
 DATA = Path(__file__).resolve().parents[3] / "data" / "ns3_scenarios"
@@ -69,7 +70,8 @@ def load_split(repo_str: str, split: str) -> list[tuple[str, list[dict], list[st
         path = repo / it["repo_scenario"] if "repo_scenario" in it else DATA / it["path"]
         scenario = json.loads(path.read_text(encoding="utf-8"))
         runner = ScenarioRunner(scenario_path=str(path), seed=it["noise_seed"])
-        records = [parse(r) for r in runner.iter_raw_metrics()]
+        raw = apply_stress(list(runner.iter_raw_metrics()), it.get("stress"))
+        records = [parse(r) for r in raw]
         out.append((f"{scenario.get('name', path.stem)}@{it['noise_seed']}", records, labels_for(scenario)))
     return out
 
@@ -81,6 +83,9 @@ class Ns3Detector(Evaluator):
     def __init__(self, repo: Path, train_split: str = "train"):
         self.repo = repo
         self.train_split = train_split
+        # Different training data means different scores for the same candidate,
+        # so the split is part of the cache key.
+        self.problem_id = f"ns3_detector:{train_split}"
         self.Observer, self.Diagnoser, _, _, self.Thresholds = _import_repo(repo)
         ds = json.loads((DATA / "datasets.json").read_text(encoding="utf-8"))
         self.warmup = int(ds["warmup_steps"])
@@ -132,9 +137,9 @@ class Ns3Detector(Evaluator):
     def summary_extras(self, results: list[dict]) -> dict[str, Any]:
         """Default vs tuned on train and both held-out splits. 'Tuned' = each run's
         best-on-train candidate; held-out data is never seen by the search."""
-        splits = ["train", "test_generated", "test_repo"]
+        splits = ["train", "train_stress", "test_generated", "test_repo", "test_stress", "test_repo_stress"]
         out: dict[str, Any] = {
-            "ns3_agentic_commit": self.commit, "pinned_commit": PINNED_COMMIT,
+            "ns3_agentic_commit": self.commit, "pinned_commit": PINNED_COMMIT, "train_split": self.train_split,
             "params": [{"name": n, "lower": lo, "upper": hi} for n, lo, hi in PARAMS],
             "baseline": {"thresholds": self.thresholds(self.baseline()),
                          **{sp: self.score_split(self.baseline(), sp) for sp in splits}},
@@ -152,7 +157,7 @@ class Ns3Detector(Evaluator):
         """Default vs best-on-train thresholds through the repo's full run_system."""
         from evalbench.problems.ns3_detector.closed_loop import run_closed_loop
 
-        best = max(extras["runs"], key=lambda r: r["train"]["macro_f1"])
+        best = max(extras["runs"], key=lambda r: r[self.train_split]["macro_f1"])
         res: dict[str, Any] = {"tuned_from": {"algorithm": best["algorithm"], "seed": best["seed"]},
                                "scenarios": {}}
         for name in ("f1_failure", "f2_congestion", "f3_network", "combo"):

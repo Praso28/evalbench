@@ -1,0 +1,27 @@
+{
+  "name": "gen_219",
+  "duration": 194,
+  "events": [
+    {
+      "time": 45,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.54,
+      "duration": 13
+    },
+    {
+      "time": 86,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 0.95,
+      "duration": 20
+    },
+    {
+      "time": 136,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 11
+    }
+  ]
+}

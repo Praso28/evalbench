@@ -132,45 +132,62 @@ def ns3_section(pdir: Path, report_dir: Path) -> list[str]:
     traces = read_jsonl(pdir / "traces.jsonl")
     ex = summary["extras"]
     figs = report_dir / "figures"
-    plots.convergence(traces, "ns3-agentic detector: best train macro-F1 so far", "macro-F1 (train)",
-                      figs / "ns3_detector_convergence.png")
+    fig = figs / f"{pdir.name}_convergence.png"
+    plots.convergence(traces, f"ns3-agentic detector: best macro-F1 on {ex.get('train_split', 'train')} so far",
+                      "macro-F1 (searched split)", fig)
     base = ex["baseline"]
     algos = sorted({r["algorithm"] for r in ex["runs"]})
-    splits = [("train", "train (searched on)"), ("test_generated", "held-out generated"),
-              ("test_repo", "held-out: repo's 4 scenarios x 5 noise seeds")]
+    trained_on = ex.get("train_split", "train")
+    split_names = {
+        "train": "generated, fixed baseline",
+        "train_stress": "generated, stressed",
+        "test_generated": "held-out generated, fixed baseline",
+        "test_repo": "held-out: repo's 4 scenarios x 5 noise seeds",
+        "test_stress": "held-out generated, stressed",
+        "test_repo_stress": "held-out: repo's 4 scenarios, stressed",
+    }
+    splits = [(sp, split_names[sp] + (" (**searched on**)" if sp == trained_on else ""))
+              for sp in split_names if sp in base]
     commit = ex.get("ns3_agentic_commit") or "unknown"
-    lines = ["## ns3-agentic detector threshold tuning", "",
+    title = ("## ns3-agentic detector threshold tuning" if trained_on == "train"
+             else f"## ns3-agentic detector threshold tuning, trained on `{trained_on}`")
+    lines = [title, "",
              f"Evaluator: the unmodified detector (`Observer` + `Diagnoser`) from "
              f"[Praso28/ns3-agentic](https://github.com/Praso28/ns3-agentic) at commit `{commit[:7]}`, "
              "fed by its seeded **simulation engine** (not real ns-3), open loop (no actions). "
              "Score = per-step macro-F1 over NONE/F1/F2/F3 against labels from the scenario files. "
-             "The search sees only the train split. Baseline = the repo's default `Thresholds`, which is "
-             "also the first candidate of every run.", ""]
+             f"The search sees only the `{trained_on}` split. Baseline = the repo's default `Thresholds`, which is "
+             "also the first candidate of every run. *Stressed* splits (evalbench's own perturbation of the "
+             "simulator output, see `stress.py`) give every episode a different healthy baseline "
+             "(latency, throughput, jitter and loss scaled by random factors), a slow non-fault drift, "
+             "and in some scenarios overlapping F2 + F3 faults.", ""]
     lines += equal_budget_section(summary, nd=4)
-    lines += ["", f"![convergence]({_rel(figs / 'ns3_detector_convergence.png', report_dir)})", "",
-              "### Default vs tuned on held-out data", "",
-              "Tuned = each run's best candidate on train, scored once on data the search never saw. "
+    lines += ["", f"![convergence]({_rel(fig, report_dir)})", "",
+              "### Default vs tuned, every split", "",
+              f"Tuned = each run's best candidate on `{trained_on}`, scored once on the other splits, which the search never saw. "
               "Mean +/- std (ddof=1) across seeds.", "",
               "| split | steps | default macro-F1 | " + " | ".join(f"{a} tuned" for a in algos) + " |",
               "|---|---:|---:|" + "---:|" * len(algos)]
     for sp, label in splits:
         row = [_mean_std([r[sp]["macro_f1"] for r in ex["runs"] if r["algorithm"] == a]) for a in algos]
         lines.append(f"| {label} | {base[sp]['steps']} | {base[sp]['macro_f1']:.4f} | " + " | ".join(row) + " |")
-    lines += ["", "Per-class F1 on the repo's scenarios (held out). The repo's README notes that link "
-              "degradation (F3) is often diagnosed as congestion (F2); this row shows whether tuning changes that.", "",
-              "| class | default | " + " | ".join(f"{a} tuned" for a in algos) + " |",
-              "|---|---:|" + "---:|" * len(algos)]
-    for c in ("NONE", "F1", "F2", "F3"):
-        row = [_mean_std([r["test_repo"]["per_class"][c]["f1"] for r in ex["runs"] if r["algorithm"] == a]) for a in algos]
-        lines.append(f"| {c} | {base['test_repo']['per_class'][c]['f1']:.4f} | " + " | ".join(row) + " |")
-    lines += ["", "False-alarm rate (share of fault-free steps flagged as a fault) on the repo's scenarios:", "",
-              f"- default: {base['test_repo']['false_alarm_rate']:.4f}"]
-    for a in algos:
-        lines.append(f"- {a} tuned: " + _mean_std([r["test_repo"]["false_alarm_rate"] for r in ex["runs"] if r["algorithm"] == a]))
-    best = max(ex["runs"], key=lambda r: r["train"]["macro_f1"])
-    lines += ["", f"### Best-on-train run ({best['algorithm']}, seed {best['seed']})", "",
-              f"Train macro-F1 {best['train']['macro_f1']:.4f}; held-out generated "
-              f"{best['test_generated']['macro_f1']:.4f}; repo scenarios {best['test_repo']['macro_f1']:.4f}.", "",
+    for sp, what in (("test_repo", "the repo's scenarios"), ("test_repo_stress", "the repo's scenarios, stressed")):
+        if sp not in base:
+            continue
+        lines += ["", f"Per-class F1 on {what} (held out). The repo's README notes that link degradation (F3) "
+                  "is often diagnosed as congestion (F2).", "",
+                  "| class | default | " + " | ".join(f"{a} tuned" for a in algos) + " |",
+                  "|---|---:|" + "---:|" * len(algos)]
+        for c in ("NONE", "F1", "F2", "F3"):
+            row = [_mean_std([r[sp]["per_class"][c]["f1"] for r in ex["runs"] if r["algorithm"] == a]) for a in algos]
+            lines.append(f"| {c} | {base[sp]['per_class'][c]['f1']:.4f} | " + " | ".join(row) + " |")
+        lines += ["", f"False-alarm rate (share of fault-free steps flagged as a fault) on {what}:", "",
+                  f"- default: {base[sp]['false_alarm_rate']:.4f}"]
+        for a in algos:
+            lines.append(f"- {a} tuned: " + _mean_std([r[sp]["false_alarm_rate"] for r in ex["runs"] if r["algorithm"] == a]))
+    best = max(ex["runs"], key=lambda r: r[trained_on]["macro_f1"])
+    lines += ["", f"### Best run on the searched split ({best['algorithm']}, seed {best['seed']})", "",
+              "macro-F1: " + "; ".join(f"{split_names[sp]} {best[sp]['macro_f1']:.4f}" for sp, _ in splits) + ".", "",
               "| threshold | default | tuned | search range |", "|---|---:|---:|---|"]
     for p in ex["params"]:
         n = p["name"]
@@ -198,7 +215,8 @@ def ns3_section(pdir: Path, report_dir: Path) -> list[str]:
     return lines
 
 
-SECTIONS = {"circle_packing": circle_packing_section, "ns3_detector": ns3_section}
+SECTIONS = {"circle_packing": circle_packing_section, "ns3_detector": ns3_section,
+            "ns3_detector_robust": ns3_section}
 
 
 def build_report(run_dir: str | Path, report_dir: str | Path) -> Path:

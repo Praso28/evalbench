@@ -47,6 +47,22 @@
           "sigma0": 0.1
         }
       }
+    },
+    "ns3_detector_robust": {
+      "budget": 40,
+      "include_baseline": true,
+      "train_split": "train_stress",
+      "algorithms": {
+        "random": {},
+        "evolutionary": {
+          "pop_size": 16,
+          "elites": 2,
+          "crossover": "block",
+          "block": 1,
+          "mutation_rate": 0.2,
+          "sigma0": 0.1
+        }
+      }
     }
   }
 }

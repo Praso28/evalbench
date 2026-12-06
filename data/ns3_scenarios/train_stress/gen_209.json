@@ -1,0 +1,34 @@
+{
+  "name": "gen_209_overlap",
+  "duration": 185,
+  "events": [
+    {
+      "time": 44,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 1.37,
+      "duration": 12
+    },
+    {
+      "time": 44,
+      "type": "network_degradation",
+      "target": "node-1",
+      "severity": 1.11,
+      "duration": 10
+    },
+    {
+      "time": 76,
+      "type": "traffic_spike",
+      "target": "node-1",
+      "severity": 1.04,
+      "duration": 12
+    },
+    {
+      "time": 125,
+      "type": "node_failure",
+      "target": "node-1",
+      "severity": 1.0,
+      "duration": 17
+    }
+  ]
+}
