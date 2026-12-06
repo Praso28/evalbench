@@ -66,18 +66,21 @@ Every episode in the simulator has the same healthy baseline (20 ms latency, 120
 - a slow drift that is not a fault, so flagging it counts as a false alarm;
 - in 12 of the 48 stressed generated scenarios, an F3 fault overlaps an F2.
 
-Macro-F1, mean ± std over 5 seeds, evolutionary search (500 evaluations per run):
+Macro-F1, mean ± std over 5 seeds (500 evaluations per run):
 
-| split | default thresholds | tuned on fixed baseline | tuned on stressed data |
-|---|---:|---:|---:|
-| repo's 4 scenarios (unstressed) | 0.7803 | 1.0000 ± 0.0000 | 0.9986 ± 0.0005 |
-| repo's 4 scenarios, **stressed** | 0.7845 | 0.9411 ± 0.0141 | 0.9757 ± 0.0363 |
-| held-out generated, **stressed** | 0.8333 | 0.9214 ± 0.0057 | 0.9354 ± 0.0040 |
+| split | default | tuned on fixed baseline: evolutionary | : random | tuned on stressed data: evolutionary | : random |
+|---|---:|---:|---:|---:|---:|
+| repo's 4 scenarios (unstressed) | 0.7803 | 1.0000 ± 0.0000 | 0.9986 ± 0.0031 | 0.9986 ± 0.0005 | 0.9614 ± 0.0825 |
+| repo's 4 scenarios, **stressed** | 0.7845 | 0.9411 ± 0.0141 | 0.9209 ± 0.0749 | 0.9757 ± 0.0363 | 0.9567 ± 0.0300 |
+| held-out generated, **stressed** | 0.8333 | 0.9214 ± 0.0057 | 0.9268 ± 0.0404 | 0.9354 ± 0.0040 | 0.9472 ± 0.0161 |
 
-- **Part of the perfect score was overfitting:** thresholds tuned on the fixed baseline drop from 1.0000 to 0.9411 on the same repo scenarios once the baseline varies. Their F3 F1-score drops from 1.0000 to 0.8936.
-- **Training on varied data helps.** Thresholds tuned on the stressed train split score higher on both stressed test sets (0.9757 and 0.9354), at almost no cost on the unstressed scenarios (0.9986).
+- **Part of the perfect score was overfitting:** thresholds tuned on the fixed baseline drop from 1.0000 to 0.9411 (evolutionary) on the same repo scenarios once the baseline varies. Their F3 F1-score drops from 1.0000 to 0.8936.
+- **Training on varied data raised the mean on both stressed test sets, for both search methods.** The cost on unstressed scenarios was small for evolutionary search (0.9986) but larger and noisy for random search (0.9614 ± 0.0825).
+- **Evolutionary search is not clearly better here.** On held-out stressed generated scenarios, random search had the higher mean (0.9472 vs 0.9354). When training on stressed data, evolutionary beat random on 4 of 5 seeds on the training split, p = 0.05933, which is not significant.
+- **The best training run didn't transfer best.** The run with the highest score on stressed training data (evolutionary, seed 4: 0.9801) scored 0.9107 on the stressed repo scenarios, below the average of its own group. It had pushed the static floors up (`latency_ms_floor` 25 → 69.19, `jitter_floor` 4 → 20, the top of its search range). Picking the best on training data is not picking the best on held-out data.
 - These are averages over 5 seeds with overlapping spreads, and I did not run a significance test between the two training setups. Treat it as a direction, not a proven difference.
-- Both tuned versions still beat the defaults by a wide margin on every split.
+- All tuned versions still beat the defaults on every split shown.
+- **Checked and ruled out: "baseline lockout" under drift.** The detector's baseline only learns from steps it doesn't flag, so a drift could in principle freeze it. With default thresholds on fault-free episodes, I measured 0 false alarms at ±15% and ±30% drift, and even at 60% drift only 1–14% of the steps after the first false alarm were flagged. Script and raw output: [`experiments/BASELINE_LOCKOUT.md`](experiments/BASELINE_LOCKOUT.md). Not measured: lockout with tuned thresholds.
 
 ### Reproducibility
 
