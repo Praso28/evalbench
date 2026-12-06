@@ -31,6 +31,7 @@ class SearchResult:
     scores: list[float] = field(default_factory=list)
     best_so_far: list[float] = field(default_factory=list)
     valid: list[bool] = field(default_factory=list)
+    elapsed: list[float] = field(default_factory=list)  # seconds since start; not deterministic
     cache_hits: int = 0
     wall_seconds: float = 0.0
 
@@ -61,6 +62,7 @@ def run_search(
         if r.score > res.best_score:
             res.best_score, res.best_x = r.score, x.copy()
         res.best_so_far.append(res.best_score)
+        res.elapsed.append(time.perf_counter() - t0)
         return r.score
 
     try:

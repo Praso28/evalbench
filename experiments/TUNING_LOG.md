@@ -43,3 +43,22 @@ evo_geom_lowmut    seed=102 best=2.417405 wall=36.1s
 `evo_block` (block crossover keeping each circle's (x, y) together, mutation rate 0.2, sigma0 0.1)
 was best on all three tuning seeds at 10000 evaluations, so the demo uses it. The geometric
 crossover is kept in the code but is not used in the demo.
+
+## Run 3: multistart SLSQP, 150 starts, maxiter 200 vs 500
+
+Command: `python experiments/explore_circle_packing.py 150 slsqp_it200,slsqp_it500`
+(6 runs in parallel; "budget" here is the number of SLSQP starts)
+
+```
+slsqp_it200        seed=100 best=2.620255 wall=73.5s
+slsqp_it200        seed=101 best=2.621863 wall=69.6s
+slsqp_it200        seed=102 best=2.622055 wall=83.6s
+slsqp_it500        seed=100 best=2.620255 wall=73.9s
+slsqp_it500        seed=101 best=2.621863 wall=70.4s
+slsqp_it500        seed=102 best=2.622055 wall=83.6s
+```
+
+maxiter made no difference (SLSQP converged in under 200 iterations every time). 150 starts took
+70-84 s per run here, longer than an evolutionary run in the committed demo (about 61 s, from
+results/demo at commit ae27c9e), so the demo gives SLSQP **100 starts** with maxiter 500. Its
+measured seconds per run are reported next to the other arms.

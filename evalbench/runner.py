@@ -25,11 +25,12 @@ import numpy as np
 from evalbench.core.cache import CachedEvaluator
 from evalbench.core.store import write_json, write_jsonl
 from evalbench.problems.registry import ProblemUnavailable, make_problem
+from evalbench.problems.circle_packing.local_search import multistart_slsqp
 from evalbench.search.base import run_search
 from evalbench.search.evolutionary import evolutionary
 from evalbench.search.random_search import random_search
 
-ALGORITHMS = {"random": random_search, "evolutionary": evolutionary}
+ALGORITHMS = {"random": random_search, "evolutionary": evolutionary, "multistart_slsqp": multistart_slsqp}
 
 
 def _git(*args: str) -> str | None:
@@ -63,7 +64,8 @@ def _job(args: tuple) -> dict[str, Any]:
         initial_for_loop = []
     else:
         initial_for_loop = initial
-    res = run_search(ALGORITHMS[algo_name], algo_name, ce, budget=pcfg["budget"], seed=seed,
+    budget = pcfg.get("budgets", {}).get(algo_name, pcfg["budget"])
+    res = run_search(ALGORITHMS[algo_name], algo_name, ce, budget=budget, seed=seed,
                      initial=initial_for_loop, **params)
     return {
         "algorithm": algo_name,
@@ -73,6 +75,7 @@ def _job(args: tuple) -> dict[str, Any]:
         "best_x": res.best_x.tolist(),
         "scores": res.scores,
         "valid": res.valid,
+        "elapsed": res.elapsed,
         "cache_hits": res.cache_hits,
         "wall_seconds": res.wall_seconds,
     }
@@ -101,13 +104,13 @@ def run_config(config: dict[str, Any], out_dir: str | Path, cache_dir: str | Non
             continue
         seeds = pcfg.get("seeds", config["seeds"])
         jobs = [(pname, pcfg, a, ap, s, cache_dir) for a, ap in pcfg["algorithms"].items() for s in seeds]
-        print(f"[evalbench] {pname}: {len(jobs)} jobs x {pcfg['budget']} evals, {workers} workers", flush=True)
+        print(f"[evalbench] {pname}: {len(jobs)} jobs, {workers} workers", flush=True)
         tp = time.perf_counter()
         with ProcessPoolExecutor(max_workers=workers) as ex:
             results = list(ex.map(_job, jobs))
         pwall = time.perf_counter() - tp
         write_jsonl(pdir / "traces.jsonl",
-                    [{k: r[k] for k in ("algorithm", "seed", "budget", "scores", "valid")} for r in results])
+                    [{k: r[k] for k in ("algorithm", "seed", "budget", "scores", "valid", "elapsed")} for r in results])
         summary = {
             "problem": pname,
             "config": pcfg,

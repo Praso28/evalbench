@@ -16,7 +16,13 @@
           "block": 2,
           "mutation_rate": 0.2,
           "sigma0": 0.1
+        },
+        "multistart_slsqp": {
+          "maxiter": 500
         }
+      },
+      "budgets": {
+        "multistart_slsqp": 3
       }
     },
     "ns3_detector": {

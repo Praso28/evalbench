@@ -23,39 +23,48 @@ def _rel(path: Path, start: Path) -> str:
     return Path(os.path.relpath(path, start)).as_posix()
 
 
+PAIRS = [("evolutionary", "random"), ("multistart_slsqp", "evolutionary"), ("multistart_slsqp", "random")]
+
+
 def equal_budget_section(summary: dict, nd: int = 6) -> list[str]:
     runs = summary["runs"]
     algos = sorted({r["algorithm"] for r in runs})
-    budget = runs[0]["budget"]
-    best = {a: np.array([r["best_score"] for r in runs if r["algorithm"] == a]) for a in algos}
     seeds = sorted({r["seed"] for r in runs})
-    out = [f"Budget: **{budget} evaluations per run**, same for every algorithm and seed.", "",
-           "| algorithm | seeds | mean best | std (ddof=1) | min | median | max |",
-           "|---|---:|---:|---:|---:|---:|---:|"]
+    budgets = {a: next(r["budget"] for r in runs if r["algorithm"] == a) for a in algos}
+    best = {a: np.array([r["best_score"] for r in runs if r["algorithm"] == a]) for a in algos}
+    wall = {a: np.array([r["wall_seconds"] for r in runs if r["algorithm"] == a]) for a in algos}
+    if len(set(budgets.values())) == 1:
+        out = [f"Budget: **{next(iter(budgets.values()))} evaluations per run**, same for every algorithm and seed.", ""]
+    else:
+        out = ["Budgets differ between arms: an SLSQP start costs one evaluator call plus many internal "
+               "solver iterations, so evaluator calls are not comparable across arms. Compare the "
+               "**seconds per run** column instead (measured; all runs of a problem ran in parallel).", ""]
+    out += ["| algorithm | evaluator calls per run | mean seconds per run | seeds | mean best | std (ddof=1) | min | median | max |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for a in algos:
         b = best[a]
         std = _fmt(b.std(ddof=1), nd) if len(b) > 1 else "n/a"
-        out.append(f"| {a} | {len(b)} | {_fmt(b.mean(), nd)} | {std} | {_fmt(b.min(), nd)} | "
-                   f"{_fmt(float(np.median(b)), nd)} | {_fmt(b.max(), nd)} |")
+        out.append(f"| {a} | {budgets[a]} | {wall[a].mean():.1f} | {len(b)} | {_fmt(b.mean(), nd)} | {std} | "
+                   f"{_fmt(b.min(), nd)} | {_fmt(float(np.median(b)), nd)} | {_fmt(b.max(), nd)} |")
     out += ["", "Per seed (best score at the end of the budget):", "",
             "| seed | " + " | ".join(algos) + " |", "|---:|" + "---:|" * len(algos)]
-    for s in seeds:
-        row = [next(r["best_score"] for r in runs if r["algorithm"] == a and r["seed"] == s) for a in algos]
-        out.append(f"| {s} | " + " | ".join(_fmt(v, nd) for v in row) + " |")
-    if set(algos) == {"random", "evolutionary"} and len(seeds) > 1:
-        u = mannwhitneyu(best["evolutionary"], best["random"], alternative="two-sided")
-        wins = int(sum(e > r for e, r in zip(
-            [next(x["best_score"] for x in runs if x["algorithm"] == "evolutionary" and x["seed"] == s) for s in seeds],
-            [next(x["best_score"] for x in runs if x["algorithm"] == "random" and x["seed"] == s) for s in seeds])))
-        out += ["", f"Evolutionary beat random on **{wins} of {len(seeds)}** seeds. "
-                f"Mann-Whitney U (two-sided) = {u.statistic:.1f}, p = {u.pvalue:.4g}. "
-                f"With {len(seeds)} seeds per arm the test has low power: even when every run of one arm "
+    per_seed = {(r["algorithm"], r["seed"]): r["best_score"] for r in runs}
+    for s_ in seeds:
+        out.append(f"| {s_} | " + " | ".join(_fmt(per_seed[(a, s_)], nd) for a in algos) + " |")
+    if len(seeds) > 1:
+        out.append("")
+        for a1, a2 in PAIRS:
+            if a1 in algos and a2 in algos:
+                u = mannwhitneyu(best[a1], best[a2], alternative="two-sided")
+                wins = sum(per_seed[(a1, s_)] > per_seed[(a2, s_)] for s_ in seeds)
+                out.append(f"- {a1} beat {a2} on **{wins} of {len(seeds)}** seeds; Mann-Whitney U (two-sided) = "
+                           f"{u.statistic:.1f}, p = {u.pvalue:.4g}.")
+        out += ["", f"With {len(seeds)} seeds per arm the test has low power: even when every run of one arm "
                 f"beats every run of the other, the exact two-sided p-value cannot go below "
                 f"{2 / comb(2 * len(seeds), len(seeds)):.4g}."]
-    wall = summary.get("wall_seconds")
-    if wall is not None:
+    if summary.get("wall_seconds") is not None:
         hits = sum(r["cache_hits"] for r in runs)
-        out += ["", f"Wall time for this problem: {wall:.1f} s (all jobs, in parallel). Cache hits: {hits}."]
+        out += ["", f"Wall time for this problem: {summary['wall_seconds']:.1f} s (all jobs, in parallel). Cache hits: {hits}."]
     return out
 
 
@@ -69,6 +78,8 @@ def circle_packing_section(pdir: Path, report_dir: Path) -> list[str]:
     figs = report_dir / "figures"
     plots.convergence(traces, f"Circle packing n={n}: best sum of radii so far", "sum of radii",
                       figs / "circle_packing_convergence.png")
+    plots.convergence_time(traces, f"Circle packing n={n}: best sum of radii vs time", "sum of radii",
+                           figs / "circle_packing_convergence_time.png")
 
     best = max(summary["runs"], key=lambda r: r["best_score"])
     circles = CirclePacking(n).circles(np.array(best["best_x"]))
@@ -84,10 +95,15 @@ def circle_packing_section(pdir: Path, report_dir: Path) -> list[str]:
     lines = [f"## Circle packing, n = {n}", "",
              "Maximise the sum of radii of n non-overlapping circles inside the unit square. "
              "Candidate = n centres; radii are the LP optimum for those centres, shrunk by 1e-6 "
-             "and checked by an independent stdlib validator (zero tolerance).", ""]
+             "and checked by an independent stdlib validator (zero tolerance). Arms: random search, "
+             "evolutionary search, and multistart SLSQP (random start, then a gradient-based local "
+             "optimiser moves centres and radii together; only its centres are kept and scored by "
+             "the same evaluator).", ""]
     lines += equal_budget_section(summary)
     lines += ["", f"![convergence]({_rel(figs / 'circle_packing_convergence.png', report_dir)})", "",
               "Line = median best-so-far across seeds; band = min to max across seeds. Log x axis.", "",
+              f"![convergence vs time]({_rel(figs / 'circle_packing_convergence_time.png', report_dir)})", "",
+              "Same runs against elapsed seconds (measured, so not exactly reproducible; one line per run).", "",
               "### Best packing found", "",
               f"- Sum of radii: **{rep.sum_radii:.6f}** ({best['algorithm']}, seed {best['seed']}, "
               f"budget {best['budget']} evaluations)",
