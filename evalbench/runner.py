@@ -39,6 +39,17 @@ def _git(*args: str) -> str | None:
         return None
 
 
+def _display_path(p: str | None) -> str | None:
+    """Repo-relative path for the manifest, so it does not leak local directories."""
+    if p is None:
+        return None
+    root = Path(__file__).resolve().parents[1]
+    try:
+        return Path(p).resolve().relative_to(root).as_posix()
+    except ValueError:
+        return Path(p).name
+
+
 def _job(args: tuple) -> dict[str, Any]:
     problem_name, pcfg, algo_name, aparams, seed, cache_dir = args
     evaluator = make_problem(problem_name, pcfg)
@@ -118,7 +129,7 @@ def run_config(config: dict[str, Any], out_dir: str | Path, cache_dir: str | Non
         "wall_seconds": time.perf_counter() - t0,
         "command": " ".join([Path(sys.executable).name, "-m", "evalbench", *sys.argv[1:]]),
         "config": config,
-        "cache_dir": cache_dir,
+        "cache_dir": _display_path(cache_dir),
         "git_commit": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--", "evalbench", "configs", "pyproject.toml")),
         "python": platform.python_version(),
