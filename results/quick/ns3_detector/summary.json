@@ -16,7 +16,7 @@
       }
     }
   },
-  "wall_seconds": 8.077671499922872,
+  "wall_seconds": 10.225405799923465,
   "runs": [
     {
       "algorithm": "random",
@@ -37,7 +37,7 @@
         3.249850530122402
       ],
       "cache_hits": 0,
-      "wall_seconds": 6.1488543001469225
+      "wall_seconds": 8.412305499892682
     },
     {
       "algorithm": "random",
@@ -58,7 +58,7 @@
         3.123907031005422
       ],
       "cache_hits": 0,
-      "wall_seconds": 6.446192400064319
+      "wall_seconds": 8.600537199992687
     },
     {
       "algorithm": "evolutionary",
@@ -79,7 +79,7 @@
         2.348643833001132
       ],
       "cache_hits": 0,
-      "wall_seconds": 6.276018199976534
+      "wall_seconds": 8.400197000009939
     },
     {
       "algorithm": "evolutionary",
@@ -100,7 +100,7 @@
         2.1811299121639705
       ],
       "cache_hits": 0,
-      "wall_seconds": 6.184919000137597
+      "wall_seconds": 8.570836400147527
     }
   ],
   "extras": {

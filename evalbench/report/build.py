@@ -97,13 +97,18 @@ def equal_budget_section(summary: dict, nd: int = 6) -> list[str]:
                 out.append(f"- {a1} beat {a2} on **{wins} of {len(seeds)}** seeds; Mann-Whitney U (two-sided) = "
                            f"{u.statistic:.1f}, p = {u.pvalue:.4g}; mean difference {diff:+.{nd}f}, "
                            f"95% bootstrap interval [{lo:+.{nd}f}, {hi:+.{nd}f}].")
-        out += ["", f"With {len(seeds)} seeds per arm the test has low power: even when every run of one arm "
-                f"beats every run of the other, the exact two-sided p-value cannot go below "
-                f"{2 / comb(2 * len(seeds), len(seeds)):.4g}. Bootstrap intervals: percentile method, "
-                f"{N_BOOT} resamples of each arm's seeds, numpy seed 0; with few seeds they are rough too."]
+        few = len(seeds) < 10
+        out += ["", f"With {len(seeds)} seeds per arm"
+                + (" the test has low power: even" if few else ", even")
+                + f" when every run of one arm beats every run of the other, the exact two-sided p-value "
+                f"cannot go below {2 / comb(2 * len(seeds), len(seeds)):.4g}. Bootstrap intervals: percentile "
+                f"method, {N_BOOT} resamples of each arm's seeds, numpy seed 0"
+                + ("; with few seeds they are rough too." if few else ".")]
     if summary.get("wall_seconds") is not None:
         hits = sum(r["cache_hits"] for r in runs)
-        out += ["", f"Wall time for this problem: {summary['wall_seconds']:.1f} s (all jobs, in parallel). Cache hits: {hits}."]
+        out += ["", f"Wall time for this problem: {summary['wall_seconds']:.1f} s (all jobs, in parallel). Cache hits: {hits}."
+                + (" A cache hit costs almost no time, so the seconds columns understate the cost of an uncached run."
+                   if hits else "")]
     return out
 
 

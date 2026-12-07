@@ -1,0 +1,102 @@
+{
+  "started_utc": "2026-12-07T00:14:22+00:00",
+  "wall_seconds": 3839.632632700028,
+  "command": "python.exe -m evalbench run configs/study.json --workers 6 --out results/study",
+  "config": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "note": "20-seed study: same settings as configs/demo.json, more seeds. Seeds 0-4 are the demo's seeds.",
+    "problems": {
+      "circle_packing": {
+        "n": 26,
+        "budget": 10000,
+        "algorithms": {
+          "random": {},
+          "evolutionary": {
+            "pop_size": 32,
+            "elites": 2,
+            "crossover": "block",
+            "block": 2,
+            "mutation_rate": 0.2,
+            "sigma0": 0.1
+          },
+          "cmaes": {
+            "sigma0": 0.2
+          },
+          "multistart_slsqp": {
+            "maxiter": 500
+          },
+          "basin_hopping": {
+            "n_init": 10,
+            "pool": 3,
+            "perturb": "jitter",
+            "sigma": 0.05
+          }
+        },
+        "budgets": {
+          "multistart_slsqp": 100,
+          "basin_hopping": 100
+        }
+      },
+      "ns3_detector_robust": {
+        "budget": 500,
+        "include_baseline": true,
+        "train_split": "train_stress",
+        "algorithms": {
+          "random": {},
+          "evolutionary": {
+            "pop_size": 16,
+            "elites": 2,
+            "crossover": "block",
+            "block": 1,
+            "mutation_rate": 0.2,
+            "sigma0": 0.1
+          }
+        }
+      }
+    }
+  },
+  "cache_dir": ".cache",
+  "git_commit": "3162d882c2663000c3bd1b629a89da1bd6637123",
+  "git_dirty": false,
+  "git_dirty_paths": [],
+  "python": "3.11.9",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2"
+  },
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu_count": 18,
+  "workers": 6,
+  "problems": {
+    "circle_packing": {
+      "status": "ok",
+      "wall_seconds": 2373.333433700027
+    },
+    "ns3_detector_robust": {
+      "status": "ok",
+      "wall_seconds": 1428.7262329999357
+    }
+  }
+}

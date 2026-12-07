@@ -1,7 +1,7 @@
 {
-  "started_utc": "2026-12-06T21:56:30+00:00",
-  "wall_seconds": 29.854107399936765,
-  "command": "python.exe -m evalbench demo --quick --no-cache",
+  "started_utc": "2026-12-07T00:13:44+00:00",
+  "wall_seconds": 34.76182199991308,
+  "command": "python.exe -m evalbench demo --quick --no-cache --workers 6",
   "config": {
     "seeds": [
       0,
@@ -20,6 +20,9 @@
             "block": 2,
             "mutation_rate": 0.2,
             "sigma0": 0.1
+          },
+          "cmaes": {
+            "sigma0": 0.2
           },
           "multistart_slsqp": {
             "maxiter": 500
@@ -71,8 +74,9 @@
     }
   },
   "cache_dir": null,
-  "git_commit": "bc8399b8d6323e05ccbd458baa8ec4d92957db2f",
+  "git_commit": "3162d882c2663000c3bd1b629a89da1bd6637123",
   "git_dirty": false,
+  "git_dirty_paths": [],
   "python": "3.11.9",
   "packages": {
     "numpy": "2.4.6",
@@ -81,19 +85,19 @@
   },
   "platform": "Windows-10-10.0.26300-SP0",
   "cpu_count": 18,
-  "workers": 16,
+  "workers": 6,
   "problems": {
     "circle_packing": {
       "status": "ok",
-      "wall_seconds": 3.409031799994409
+      "wall_seconds": 3.984348200028762
     },
     "ns3_detector": {
       "status": "ok",
-      "wall_seconds": 8.077671499922872
+      "wall_seconds": 10.225405799923465
     },
     "ns3_detector_robust": {
       "status": "ok",
-      "wall_seconds": 8.654051200021058
+      "wall_seconds": 9.942283100215718
     }
   }
 }

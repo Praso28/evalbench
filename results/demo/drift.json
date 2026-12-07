@@ -5,8 +5,8 @@
   "verdict": "no drift",
   "problems": {
     "circle_packing": {
-      "compared": 20,
-      "identical_traces": 20,
+      "compared": 25,
+      "identical_traces": 25,
       "max_abs_best_diff": 0.0,
       "missing": []
     },

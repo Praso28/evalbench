@@ -1,0 +1,49 @@
+{
+  "started_utc": "2026-12-07T01:18:29+00:00",
+  "wall_seconds": 49.441769199911505,
+  "command": "python.exe -m evalbench run configs/tuning_check.json --workers 6 --out results/tuning_check",
+  "config": {
+    "seeds": [
+      100,
+      101,
+      102
+    ],
+    "note": "Tuning seeds 100-102 through the real runner and evaluator v3, to check TUNING_LOG run 4 (2.635957 on all three).",
+    "problems": {
+      "circle_packing": {
+        "n": 26,
+        "budget": 10000,
+        "algorithms": {
+          "basin_hopping": {
+            "n_init": 10,
+            "pool": 3,
+            "perturb": "jitter",
+            "sigma": 0.05
+          }
+        },
+        "budgets": {
+          "basin_hopping": 100
+        }
+      }
+    }
+  },
+  "cache_dir": ".cache",
+  "git_commit": "3162d882c2663000c3bd1b629a89da1bd6637123",
+  "git_dirty": false,
+  "git_dirty_paths": [],
+  "python": "3.11.9",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2"
+  },
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu_count": 18,
+  "workers": 6,
+  "problems": {
+    "circle_packing": {
+      "status": "ok",
+      "wall_seconds": 49.434913400094956
+    }
+  }
+}
