@@ -1,0 +1,43 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "Circle packing n = 32 with the n = 26 settings, untuned (step 9 of the exploration plan). Same arms, budgets and parameters as configs/demo.json.",
+  "problems": {
+    "circle_packing": {
+      "n": 32,
+      "budget": 10000,
+      "algorithms": {
+        "random": {},
+        "evolutionary": {
+          "pop_size": 32,
+          "elites": 2,
+          "crossover": "block",
+          "block": 2,
+          "mutation_rate": 0.2,
+          "sigma0": 0.1
+        },
+        "cmaes": {
+          "sigma0": 0.2
+        },
+        "multistart_slsqp": {
+          "maxiter": 500
+        },
+        "basin_hopping": {
+          "n_init": 10,
+          "pool": 3,
+          "perturb": "jitter",
+          "sigma": 0.05
+        }
+      },
+      "budgets": {
+        "multistart_slsqp": 100,
+        "basin_hopping": 100
+      }
+    }
+  }
+}

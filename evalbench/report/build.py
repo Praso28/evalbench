@@ -26,7 +26,7 @@ def _rel(path: Path, start: Path) -> str:
 PAIRS = [("evolutionary", "random"), ("cmaes", "evolutionary"), ("multistart_slsqp", "cmaes"),
          ("multistart_slsqp", "evolutionary"), ("basin_hopping", "multistart_slsqp")]
 #: Fixed before the 20-seed study was run (see the exploration plan); not tuned to the results.
-CIRCLE_TARGETS = (2.63, 2.635)
+CIRCLE_TARGETS = (2.63, 2.635)  # n = 26 only
 N_BOOT = 10_000
 
 
@@ -150,7 +150,8 @@ def circle_packing_section(pdir: Path, report_dir: Path) -> list[str]:
               "Line = median best-so-far across seeds; band = min to max across seeds. Log x axis.", "",
               f"![convergence vs time]({_rel(figs / 'circle_packing_convergence_time.png', report_dir)})", "",
               "Same runs against elapsed seconds (measured, so not exactly reproducible; one line per run).", ""]
-    lines += targets_section(traces)
+    if n == 26:  # the targets were fixed for n = 26 only
+        lines += targets_section(traces)
     lines += ["",
               "### Best packing found", "",
               f"- Sum of radii: **{rep.sum_radii:.6f}** ({best['algorithm']}, seed {best['seed']}, "

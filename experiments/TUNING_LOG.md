@@ -122,3 +122,53 @@ The wall times are **not** comparable with runs 1 to 4. During this run the lapt
 processes about two fast cores' worth of CPU: one random-search run of 1,000 evaluations took 2.3 s alone
 but 25.5 s each with 12 in parallel (measured with a throwaway script, same night). Evaluator v3 itself
 costs 2.2 to 2.5 ms per call in a single process, about the same as before.
+
+## Follow-up: were the tuning seeds lucky? (evaluator v3)
+
+Run 4 picked `bh_jitter05` because it reached 2.635957 (2.635983 with the v3 margin) on all three tuning
+seeds. On the reported seeds 0-4 it reached at most 2.631937. Two checks:
+
+1. **Not a code mismatch.** `configs/tuning_check.json` runs seeds 100-102 through the real runner:
+   2.635983084917343, 2.635983084917352 and 2.635983084917341 (`results/tuning_check`). That is the run 4
+   result plus the 26 x 1e-6 margin that v3 no longer subtracts.
+2. **How often do unseen seeds get there?** `configs/bh_seeds.json` runs basin hopping on seeds 20-99,
+   never used before (`python -m evalbench run configs/bh_seeds.json --workers 6 --out results/bh_seeds`,
+   commit `704cc64`). Together with the study's seeds 0-19 that is 100 unseen seeds.
+
+```
+python experiments/tuning_seeds.py results/tuning_check results/study results/bh_seeds
+```
+
+```
+| seeds | runs | reached 2.63 | reached 2.635 | mean best | best after the 10 initial starts (mean) |
+|---|---:|---:|---:|---:|---:|
+| tuning (100-102) | 3 | 3 | 3 | 2.635983 | 2.611275 |
+| unseen | 100 | 78 | 14 | 2.631636 | 2.610232 |
+
+unseen seeds by run directory: study: 2/20, bh_seeds: 12/80
+
+unseen-seed rate of reaching 2.635: 14/100 = 0.1400, Clopper-Pearson 95% [0.0787, 0.2237]
+P(3 of 3 tuning seeds) at that rate: 0.00274; at the interval's upper end: 0.0112
+Fisher exact, tuning 3/3 vs unseen 14/100: two-sided p = 0.003845
+the 2.635983 basin itself (best >= 2.63598): tuning 3/3, unseen 13/100; Fisher exact two-sided p = 0.003167
+most common final bests, unseen seeds: 2.634292 x19, 2.635983 x13, 2.632342 x9, 2.633035 x5, 2.630972 x4, 2.630060 x4
+
+best after 10 initial starts, unseen seeds: runs that reached 2.635 mean 2.613006 (n=14), runs that did not 2.609781 (n=86); Mann-Whitney U = 699.0, p = 0.3378
+tuning seeds, best after 10 initial starts: 100: 2.608006, 101: 2.616308, 102: 2.609511
+```
+
+- **The tuning seeds were unusually lucky.** 13 of 100 unseen seeds reached the 2.635983 basin, against 3
+  of 3 tuning seeds (Fisher exact p = 0.003167). At the unseen rate, 3 of 3 happens with probability
+  0.00274. Picking the best of four basin-hopping settings on those same three seeds (run 4) makes such
+  a result more likely to be the one picked, but it remains unusual. I found no mismatch that explains it.
+- **Success is not decided by the starting layouts.** The best score among the 10 initial SLSQP starts
+  does not differ between runs that reached 2.635 and runs that did not (Mann-Whitney p = 0.3378).
+  This fits the one-ulp experiment in [CROSS_PLATFORM.md](CROSS_PLATFORM.md): which basin a run ends in
+  is decided by small differences along the way, so it behaves like a coin flip per seed.
+- **The final scores cluster in a few basins.** The most common final best is 2.634292 (19 of 100), then
+  2.635983 (13 of 100). One run (2.635328) passed 2.635 in a different basin.
+- **Lesson for tuning:** three seeds cannot estimate a 13% success rate. A setting should be judged on
+  enough seeds to see its success rate, or on a continuous measure (mean best) rather than on
+  hitting the best basin.
+- The run's wall time (23,519 s) is not meaningful: the laptop went into Modern Standby from 07:28 to
+  13:52, waking only for a moment at 07:43 (Windows System log, Kernel-Power events 506/507) while it ran.

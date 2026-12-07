@@ -83,11 +83,18 @@ def _job(args: tuple) -> dict[str, Any]:
     }
 
 
+def _git_state() -> dict[str, Any]:
+    """Commit and uncommitted changes in the paths that affect results (evalbench/, configs/, pyproject.toml)."""
+    paths = (_git("status", "--porcelain", "--", "evalbench", "configs", "pyproject.toml") or "").splitlines()
+    return {"git_commit": _git("rev-parse", "HEAD"), "git_dirty": bool(paths), "git_dirty_paths": paths}
+
+
 def run_config(config: dict[str, Any], out_dir: str | Path, cache_dir: str | None = ".cache",
                workers: int | None = None, only: list[str] | None = None) -> dict[str, Any]:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
+    git_start = _git_state()  # the code that runs is the code at the start, not at the end
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     problems_out: dict[str, Any] = {}
     workers = workers or min(os.cpu_count() or 1, 16)
@@ -135,9 +142,8 @@ def run_config(config: dict[str, Any], out_dir: str | Path, cache_dir: str | Non
         "command": " ".join([Path(sys.executable).name, "-m", "evalbench", *sys.argv[1:]]),
         "config": config,
         "cache_dir": _display_path(cache_dir),
-        "git_commit": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain", "--", "evalbench", "configs", "pyproject.toml")),
-        "git_dirty_paths": (_git("status", "--porcelain", "--", "evalbench", "configs", "pyproject.toml") or "").splitlines(),
+        **git_start,
+        "git_changed_during_run": _git_state() != git_start,
         "python": platform.python_version(),
         "packages": {"numpy": np.__version__, "scipy": scipy.__version__, "matplotlib": matplotlib.__version__},
         "platform": platform.platform(),

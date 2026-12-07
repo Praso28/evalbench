@@ -110,9 +110,33 @@ def main():
             dh = np.array(dh)
             print(f"- {h}: of {len(dh)} train improvements, held-out went up in {int((dh > 0).sum())}, "
                   f"down in {int((dh < 0).sum())}, unchanged in {int((dh == 0).sum())}.")
+        # held-out score of the best-on-train candidate at fixed checkpoints, averaged over seeds
+        print()
+        print("Held-out macro-F1 of the best-on-train candidate at fixed evaluator-call checkpoints "
+              "(mean over seeds):")
+        print()
+        print("| algorithm | split (train = the training split) | " + " | ".join(f"call {c}" for c in CHECKPOINTS) + " |")
+        print("|---|---|" + "---:|" * len(CHECKPOINTS))
+        for algo in sorted({r[1] for r in rows}):
+            for h in ["train"] + held:
+                vals = [[at(pts, c, h) for c in CHECKPOINTS] for _, al, _, _, pts in rows if al == algo]
+                m = np.mean(vals, axis=0)
+                print(f"| {algo} | {h} | " + " | ".join(f"{v:.4f}" for v in m) + " |")
         print()
     plot(results, Path(a.out))
-    print(f"figure: {Path(a.out).relative_to(ROOT).as_posix()}")
+    print(f"figure: {Path(a.out).resolve().relative_to(ROOT).as_posix()}")
+
+
+CHECKPOINTS = (10, 25, 50, 100, 200, 300, 400, 500)
+
+
+def at(pts, call, key):
+    """Value of `key` for the best-on-train candidate after `call` evaluator calls."""
+    v = pts[0][key]
+    for p in pts:
+        if p["call"] <= call:
+            v = p[key]
+    return v
 
 
 def plot(results, path: Path):
@@ -122,20 +146,31 @@ def plot(results, path: Path):
     import matplotlib.pyplot as plt
 
     problems = sorted({r[0] for r in results})
-    fig, axes = plt.subplots(1, len(problems), figsize=(6 * len(problems), 4), squeeze=False)
-    for ax, problem in zip(axes[0], problems):
+    rows0 = [r for r in results if r[0] == problems[0]]
+    held = [k for k in rows0[0][4][0] if k not in ("call", "train")]
+    keys = ["train"] + held
+    fig, axes = plt.subplots(len(problems), len(keys), figsize=(4.2 * len(keys), 3.6 * len(problems)),
+                             squeeze=False, sharey="row")
+    colors = {"random": "tab:blue", "evolutionary": "tab:orange"}
+    for i, problem in enumerate(problems):
         rows = [r for r in results if r[0] == problem]
-        held = [k for k in rows[0][4][0] if k not in ("call", "train")]
-        colors = {"random": "tab:blue", "evolutionary": "tab:orange"}
-        for _, algo, seed, budget, pts in rows:
-            calls = [p["call"] for p in pts] + [budget]
-            for h, ls in zip(held, ("-", ":")):
-                vals = [p[h] for p in pts]
-                ax.step(calls, vals + [vals[-1]], where="post", ls=ls, color=colors.get(algo, "gray"), alpha=0.5, lw=1)
-        ax.set_xscale("log")
-        ax.set_xlabel("evaluator calls (log)")
-        ax.set_ylabel("held-out macro-F1 of best-on-train candidate")
-        ax.set_title(f"{problem}: solid {held[0]}, dotted {held[1]}\nblue random, orange evolutionary", fontsize=9)
+        budget = max(r[3] for r in rows)
+        calls = np.arange(1, budget + 1)
+        for ax, key in zip(axes[i], keys):
+            for algo in sorted({r[1] for r in rows}):
+                v = np.array([[at(pts, c, key) for c in calls] for _, al, _, _, pts in rows if al == algo])
+                med = np.median(v, axis=0)
+                q1, q3 = np.percentile(v, [25, 75], axis=0)
+                ax.plot(calls, med, color=colors.get(algo, "gray"), label=f"{algo} (median, n={len(v)})")
+                ax.fill_between(calls, q1, q3, color=colors.get(algo, "gray"), alpha=0.2, lw=0)
+            ax.set_xscale("log")
+            ax.set_xlabel("evaluator calls (log)")
+            ax.set_title(f"{problem}: " + ("training split (searched on)" if key == "train" else f"{key} (held out)"),
+                         fontsize=9)
+            ax.grid(alpha=0.3)
+        axes[i][0].set_ylabel("macro-F1 of best-on-train candidate")
+        axes[i][0].legend(fontsize=8, loc="lower right")
+    fig.suptitle("Band = interquartile range across seeds", fontsize=9)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=120)

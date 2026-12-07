@@ -95,3 +95,18 @@ def test_skipped_problem_is_reported(tmp_path, monkeypatch):
     run_config(cfg, tmp_path / "run", cache_dir=None, workers=1)
     report = build_report(tmp_path / "run", tmp_path / "rep").read_text(encoding="utf-8")
     assert "**Not run:** ns3-agentic repo not found" in report
+
+
+def test_manifest_records_git_state_at_start(tmp_path, monkeypatch):
+    """A commit or edit made while a run is going must not be recorded as the code that ran."""
+    import evalbench.runner as runner
+
+    states = iter([{"git_commit": "aaa", "git_dirty": False, "git_dirty_paths": []},
+                   {"git_commit": "bbb", "git_dirty": True, "git_dirty_paths": [" M evalbench/x.py"]}])
+    monkeypatch.setattr(runner, "_git_state", lambda: next(states))
+    cfg = copy.deepcopy(TINY)
+    cfg["seeds"] = [0]
+    run_config(cfg, tmp_path / "run", cache_dir=None, workers=1)
+    m = read_json(tmp_path / "run" / "manifest.json")
+    assert (m["git_commit"], m["git_dirty"], m["git_dirty_paths"]) == ("aaa", False, [])
+    assert m["git_changed_during_run"] is True

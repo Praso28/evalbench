@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 
 import basin_precision as bp  # noqa: E402
 import cross_platform as xp  # noqa: E402
+import ns3_overfitting as ov  # noqa: E402
 
 
 def test_basin_precision_single_circle():
@@ -42,3 +43,9 @@ def test_cross_platform_first_difference(tmp_path):
         (d / "traces.jsonl").write_text(json.dumps({"algorithm": "evo", "seed": 1, "scores": scores}) + "\n")
     (problem, algo, seed, first, diff, _, best_diff), = xp.compare(tmp_path / "a", tmp_path / "b")
     assert (first, diff, best_diff) == ("1", "0.5", "0.5")
+
+
+def test_overfitting_checkpoint_is_best_so_far_at_that_call():
+    pts = [{"call": 1, "train": 0.5, "h": 0.4}, {"call": 7, "train": 0.6, "h": 0.3},
+           {"call": 30, "train": 0.7, "h": 0.9}]
+    assert [ov.at(pts, c, "h") for c in (1, 6, 7, 29, 30, 500)] == [0.4, 0.4, 0.3, 0.3, 0.9, 0.9]

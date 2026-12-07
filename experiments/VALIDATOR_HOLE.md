@@ -28,3 +28,27 @@ Fix (validator v2, evaluator v3): the validator decides every constraint exactly
 float slack is more than 1e-9 from zero are decided in floats (rounding error is far smaller than
 that); the rest are decided with `fractions.Fraction`. A test checks that this agrees with an
 all-Fraction check on 2000 near-tangent pairs.
+
+## How many demo scores did the hole affect?
+
+After the v3 demo was committed (run at code commit `3162d88`), every score in its circle-packing traces
+was compared with the v2 demo (committed at `c4d17d4`, run at `bc8399b`). Same arms, seeds and candidates;
+CMA-ES only exists in v3 and is left out.
+
+```
+python experiments/v2_vs_v3.py c4d17d4
+```
+
+Last line of the output (the per-run table is printed above it):
+
+```
+Total: 101000 scores, 16820 changed (16.7%), 16820 lower in v3, 0 higher; largest change 2.62e-14.
+```
+
+- **16,820 of 101,000 v2 scores (16.7%) belonged to packings that overlap or cross a wall in exact
+  arithmetic** at the margin v2 accepted. v3 needed a slightly larger margin for each of them, so every
+  change is downward, by at most 2.62e-14 (26 circles x 1e-15 = 2.6e-14 is one step of the margin ladder).
+- The searches made the same decisions: every final best is unchanged except random search seeds 1 and
+  2, which dropped by 2.51e-14. The v2 headline (2.631937) is unchanged.
+- The SLSQP-based arms were affected least (1 to 8 of 100 scores per run), random and evolutionary search
+  most (1,385 to 1,826 of 10,000 per run).
