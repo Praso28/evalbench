@@ -1,0 +1,68 @@
+{
+  "started_utc": "2026-12-07T08:29:22+00:00",
+  "wall_seconds": 424.0067335998174,
+  "command": "python.exe -m evalbench run configs/n32.json --no-cache --workers 6 --out results/n32",
+  "config": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "note": "Circle packing n = 32 with the n = 26 settings, untuned (step 9 of the exploration plan). Same arms, budgets and parameters as configs/demo.json.",
+    "problems": {
+      "circle_packing": {
+        "n": 32,
+        "budget": 10000,
+        "algorithms": {
+          "random": {},
+          "evolutionary": {
+            "pop_size": 32,
+            "elites": 2,
+            "crossover": "block",
+            "block": 2,
+            "mutation_rate": 0.2,
+            "sigma0": 0.1
+          },
+          "cmaes": {
+            "sigma0": 0.2
+          },
+          "multistart_slsqp": {
+            "maxiter": 500
+          },
+          "basin_hopping": {
+            "n_init": 10,
+            "pool": 3,
+            "perturb": "jitter",
+            "sigma": 0.05
+          }
+        },
+        "budgets": {
+          "multistart_slsqp": 100,
+          "basin_hopping": 100
+        }
+      }
+    }
+  },
+  "cache_dir": null,
+  "git_commit": "5323d08282940c01e4d4e2af459ee2916abc372d",
+  "git_dirty": false,
+  "git_dirty_paths": [],
+  "git_changed_during_run": false,
+  "python": "3.11.9",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2"
+  },
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu_count": 18,
+  "workers": 6,
+  "problems": {
+    "circle_packing": {
+      "status": "ok",
+      "wall_seconds": 423.5014109001495
+    }
+  }
+}

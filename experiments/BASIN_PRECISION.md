@@ -71,8 +71,9 @@ contacts, 16 circles on the boundary and 10 in the core. I did not download its 
 not checked whether it is the same packing, and the page states no verification tolerance.
 
 - The study best's basin optimum, 2.6359830849176078 (to 17 significant digits), is 1.39e-12 below the
-  printed Packomania value. The contact counts (78 / 16 / 10) are the same. That is consistent with the
-  same packing, but not a check of it; the last-digit difference is not explained (rounding or a verifier
+  printed Packomania value. The contact counts (78 / 16 / 10) are the same, but that alone means little:
+  at n = 32 a worse packing has exactly Packomania's counts too ([N32.md](N32.md)). The value agreeing to
+  1.39e-12 is consistent with the same packing, but not a check of it; the last-digit difference is not explained (rounding or a verifier
   tolerance are possibilities I did not test).
 - It is 5.38e-6 above ShinkaEvolve's reported 2.63597770931127 (checked there with atol 1e-7) and 1.20e-4
   above AlphaEvolve's 2.63586276 as cited in CodeEvolve. Both are listed in [REFERENCES.md](REFERENCES.md)

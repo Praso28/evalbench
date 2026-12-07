@@ -13,3 +13,9 @@ Circle packing, n = 26, maximise sum of radii in the unit square:
 | [Packomania, csqv table](https://packomania.com/csqv/csqv.html), N = 26 row, read 7 Dec 2026 (page updated 17-Nov-2026) | 2.635983084919 | listed as best known; 78 contacts, 16 boundary, 10 core; no tolerance stated |
 
 Aemon's YC page says it set a new n = 26 record for under $10 of compute; it gives no number there.
+
+Circle packing, n = 32 (used only by the untuned check in [N32.md](N32.md)):
+
+| source | reported sum of radii | note |
+|---|---:|---|
+| [Packomania, csqv table](https://packomania.com/csqv/csqv.html), N = 32 row, read 7 Dec 2026 (page updated 17-Nov-2026) | 2.939572771205 | listed as best known; 96 contacts, 18 boundary, 14 core; no tolerance stated |
