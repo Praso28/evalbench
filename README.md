@@ -166,3 +166,7 @@ experiments/          how settings were chosen (on seeds not used for reporting)
 - **Statistical power:** 5 seeds per arm in the demo. The held-out comparisons in `NS3_TRANSFER.md` are several uncorrected tests (none reached p < 0.05, so a correction would not change the conclusion). The 20-seed study covers circle packing and the stressed ns3 problem only, not the fixed-baseline ns3 problem.
 - **Cache hits vary between runs; scores don't.** With the cache off (the committed demo), hits only come from a run repeating its own candidate: 0 for circle packing, 5 and 12 for the two ns3 problems. With the disk cache on, jobs share it, so the number of hits depends on what ran before. Hits still count against the budget, and the replay shows the scores are identical either way.
 - No LLM is used anywhere, and no paid API calls were made.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). The ns3-agentic code that `demo` clones into `third_party/` is not part of this repo and keeps its own license.
